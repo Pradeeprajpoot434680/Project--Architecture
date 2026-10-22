@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A-1 · Round Robin Monitor</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div><p class="eyebrow">A-1 · SIMPLE ROUND ROBIN</p><h1>Backend fleet</h1><p class="sub">HAProxy distributes requests evenly across healthy replicas.</p></div>
+      <div class="actions"><a href="http://localhost:8080/" target="_blank" rel="noreferrer">Open shop ↗</a><a href="http://localhost:9999/stats" target="_blank" rel="noreferrer">HAProxy stats ↗</a><span id="state" class="state">Connecting…</span></div>
+    </header>
+    <section class="summary">
+      <article><span>Healthy containers</span><strong id="healthy">— / 4</strong></article>
+      <article><span>Total requests seen</span><strong id="requests">—</strong></article>
+      <article><span>Routing strategy</span><strong class="strategy">Round robin</strong></article>
+    </section>
+    <section><div class="section-title"><div><h2>Per-container load</h2><p>CPU and memory are measured inside each container.</p></div><span id="updated">Waiting for samples</span></div><div id="containers" class="grid"></div></section>
+    <footer>Resource and latency samples refresh every 3 seconds. Maximum response time is the highest of the latest 1,000 completed requests per container.</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

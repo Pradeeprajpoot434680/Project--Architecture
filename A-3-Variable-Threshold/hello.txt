@@ -1,0 +1,9 @@
+3rd architecture is
+there is only one load balancer
+
+and there is 4 containers
+
+load balancer will change the thrsold according to resources of the containers
+70% weightage of container 1 & 20% weightage of c2 and 10 % weightage of c3
+
+now load balancer calculate

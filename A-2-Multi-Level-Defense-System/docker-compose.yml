@@ -1,0 +1,399 @@
+services:
+  # ==================================================
+  # LEVEL 1: GLOBAL TRAFFIC CLASSIFICATION
+  # ==================================================
+  l1:
+    image: haproxy:3.2
+    ports:
+      - "8080:8080"
+      - "127.0.0.1:18080:18080"
+      - "127.0.0.1:9999:9999"
+
+    volumes:
+      - ./haproxy/l1.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+
+    depends_on:
+      - l2
+      - l3
+
+    networks:
+      - labnet
+
+    restart: unless-stopped
+
+  # ==================================================
+  # LEVEL 2: LOW-RATE BRANCH
+  # ==================================================
+  l2:
+    image: haproxy:3.2
+
+    volumes:
+      - ./haproxy/l2.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+
+    depends_on:
+      c1:
+        condition: service_healthy
+      c2:
+        condition: service_healthy
+      tc-c2:
+        condition: service_started
+
+    networks:
+      - labnet
+
+    restart: unless-stopped
+
+  # ==================================================
+  # LEVEL 2: HIGH-RATE BRANCH
+  # ==================================================
+  l3:
+    image: haproxy:3.2
+
+    volumes:
+      - ./haproxy/l3.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+
+    depends_on:
+      c3:
+        condition: service_healthy
+      c4:
+        condition: service_healthy
+      tc-c3:
+        condition: service_started
+      tc-c4:
+        condition: service_started
+
+    networks:
+      - labnet
+
+    restart: unless-stopped
+
+  # ==================================================
+  # BACKEND C1: 2 CPU / 2 GiB
+  # ==================================================
+  c1:
+    image: myapplication-backend
+    build: ../myApplication
+    env_file: .env
+
+    environment:
+      INSTANCE_ID: c1
+
+    expose:
+      - "3000"
+
+    depends_on:
+      db:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+
+    volumes:
+      - c1_logs:/app/logs
+
+    networks:
+      - labnet
+
+    restart: unless-stopped
+    init: true
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+
+  # ==================================================
+  # BACKEND C2: 1.5 CPU / 1.5 GiB
+  # ==================================================
+  c2:
+    image: myapplication-backend
+    build: ../myApplication
+    env_file: .env
+
+    environment:
+      INSTANCE_ID: c2
+
+    expose:
+      - "3000"
+
+    depends_on:
+      db:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+
+    volumes:
+      - c2_logs:/app/logs
+
+    networks:
+      - labnet
+
+    restart: unless-stopped
+    init: true
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1536M
+
+  tc-c2:
+    image: a2-tc-shaper
+    build: ./shaping
+    network_mode: service:c2
+    cap_add: [NET_ADMIN]
+    environment:
+      RATE_MBIT: ${C2_EGRESS_MBIT:-20}
+    volumes:
+      - ./shaping/apply-egress.sh:/apply-egress.sh:ro
+    command: ["/bin/sh", "/apply-egress.sh"]
+    depends_on:
+      c2:
+        condition: service_started
+    restart: unless-stopped
+
+
+  # ==================================================
+  # BACKEND C3: 1 CPU / 1 GiB
+  # ==================================================
+  c3:
+    image: myapplication-backend
+    build: ../myApplication
+    env_file: .env
+
+    environment:
+      INSTANCE_ID: c3
+
+    expose:
+      - "3000"
+
+    depends_on:
+      db:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+
+    volumes:
+      - c3_logs:/app/logs
+
+    networks:
+      - labnet
+
+    restart: unless-stopped
+    init: true
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+
+  tc-c3:
+    image: a2-tc-shaper
+    build: ./shaping
+    network_mode: service:c3
+    cap_add: [NET_ADMIN]
+    environment:
+      RATE_MBIT: ${C3_EGRESS_MBIT:-5}
+    volumes:
+      - ./shaping/apply-egress.sh:/apply-egress.sh:ro
+    command: ["/bin/sh", "/apply-egress.sh"]
+    depends_on:
+      c3:
+        condition: service_started
+    restart: unless-stopped
+
+
+  # ==================================================
+  # BACKEND C4: 0.5 CPU / 512 MiB
+  # ==================================================
+  c4:
+    image: myapplication-backend
+    build: ../myApplication
+    env_file: .env
+
+    environment:
+      INSTANCE_ID: c4
+
+    expose:
+      - "3000"
+
+    depends_on:
+      db:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+
+    volumes:
+      - c4_logs:/app/logs
+
+    networks:
+      - labnet
+
+    restart: unless-stopped
+    init: true
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+  tc-c4:
+    image: a2-tc-shaper
+    build: ./shaping
+    network_mode: service:c4
+    cap_add: [NET_ADMIN]
+    environment:
+      RATE_MBIT: ${C4_EGRESS_MBIT:-1}
+    volumes:
+      - ./shaping/apply-egress.sh:/apply-egress.sh:ro
+    command: ["/bin/sh", "/apply-egress.sh"]
+    depends_on:
+      c4:
+        condition: service_started
+    restart: unless-stopped
+
+  # ==================================================
+  # MYSQL DATABASE
+  # Keep credentials consistent with your existing DB.
+  # ==================================================
+  db:
+    image: mysql:8.0
+
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-shop}
+      MYSQL_USER: ${MYSQL_USER:-shop}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-this-password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local-root-change-me}
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../myApplication/db/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+    networks:
+      - labnet
+
+    restart: unless-stopped
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+
+  # The MySQL entrypoint runs init files only on a brand-new data volume.
+  # This idempotent job also creates tables/seeds products on existing volumes.
+  db-init:
+    image: mysql:8.0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-shop}
+      MYSQL_USER: ${MYSQL_USER:-shop}
+      MYSQL_PWD: ${MYSQL_PASSWORD:-change-this-password}
+    volumes:
+      - ../myApplication/db/init.sql:/schema/001-init.sql:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - mysql --protocol=TCP --host=db --user="$$MYSQL_USER" "$$MYSQL_DATABASE" < /schema/001-init.sql
+    networks:
+      - labnet
+    restart: "no"
+
+  dashboard:
+    image: node:24-alpine
+    working_dir: /monitor
+    command: ["node", "server.js"]
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - ./dashboard:/monitor:ro
+    depends_on:
+      - l1
+      - l2
+      - l3
+    networks:
+      - labnet
+    restart: unless-stopped
+
+  # On-demand lab generator. Runs only when invoked with `docker compose run`.
+  # traffic-generator:
+  #   image: node:24-alpine
+  #   profiles: [testing]
+  #   working_dir: /tests
+  #   command: ["sh", "-c", "node \"$$TRAFFIC_SCRIPT\""]
+  #   environment:
+  #     BASE_URL: http://l1:18080
+  #     TRAFFIC_SCRIPT: ${TRAFFIC_SCRIPT:-clients-3-4.js}
+  #   volumes:
+  #     - ./traffic-tests:/tests:ro
+  #   depends_on:
+  #     - l1
+  #   networks:
+  #     - labnet
+  #   restart: "no"
+
+networks:
+  labnet:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  c1_logs:
+  c2_logs:
+  c3_logs:
+  c4_logs:

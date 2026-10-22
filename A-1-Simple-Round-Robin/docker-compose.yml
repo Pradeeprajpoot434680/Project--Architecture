@@ -1,0 +1,324 @@
+services:
+  # Fix ownership of the host-mounted log directories for the backend's node user (UID 1000).
+  init-logs:
+    image: alpine:3.22
+    command: sh -c 'mkdir -p /logs/c1 /logs/c2 /logs/c3 /logs/c4 && chown -R 1000:1000 /logs'
+    volumes:
+      - ./logs:/logs
+    restart: "no"
+
+  # ==================================================
+  # HAPROXY - ROUND ROBIN LOAD BALANCER
+  # ==================================================
+  haproxy:
+    image: haproxy:3.2
+    container_name: attack-haproxy
+
+    ports:
+      - "8080:8080"
+      - "127.0.0.1:9999:9999"
+
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+
+    depends_on:
+      c1:
+        condition: service_healthy
+      c2:
+        condition: service_healthy
+      c3:
+        condition: service_healthy
+      c4:
+        condition: service_healthy
+
+    networks:
+      - labnet
+
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  # Read-only dashboard polls each backend directly for per-container metrics.
+  monitor:
+    image: nginx:alpine
+    container_name: a1-monitor
+    ports:
+      - "127.0.0.1:3001:80"
+    volumes:
+      - ./monitor:/usr/share/nginx/html:ro
+      - ./monitor/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      c1:
+        condition: service_healthy
+      c2:
+        condition: service_healthy
+      c3:
+        condition: service_healthy
+      c4:
+        condition: service_healthy
+    networks:
+      - labnet
+    restart: unless-stopped
+
+  # ==================================================
+  # BACKEND CONTAINER 1
+  # ==================================================
+  c1:
+    image: myapplication-backend
+    build:
+      context: ../myApplication
+    env_file: .env
+
+    environment:
+      INSTANCE_ID: c1
+
+    expose:
+      - "3000"
+
+    depends_on:
+      init-logs:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+
+    volumes:
+      - ./logs/c1:/app/logs
+
+    networks:
+      - labnet
+
+    restart: unless-stopped
+    init: true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  # ==================================================
+  # BACKEND CONTAINER 2
+  # ==================================================
+  c2:
+    image: myapplication-backend
+    build:
+      context: ../myApplication
+    env_file: .env
+
+    environment:
+      INSTANCE_ID: c2
+
+    expose:
+      - "3000"
+
+    depends_on:
+      init-logs:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+
+    volumes:
+      - ./logs/c2:/app/logs
+
+    networks:
+      - labnet
+
+    restart: unless-stopped
+    init: true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  # ==================================================
+  # BACKEND CONTAINER 3
+  # ==================================================
+  c3:
+    image: myapplication-backend
+    build:
+      context: ../myApplication
+    env_file: .env
+
+    environment:
+      INSTANCE_ID: c3
+
+    expose:
+      - "3000"
+
+    depends_on:
+      init-logs:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+
+    volumes:
+      - ./logs/c3:/app/logs
+
+    networks:
+      - labnet
+
+    restart: unless-stopped
+    init: true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  # ==================================================
+  # BACKEND CONTAINER 4
+  # ==================================================
+  c4:
+    image: myapplication-backend
+    build:
+      context: ../myApplication
+    env_file: .env
+
+    environment:
+      INSTANCE_ID: c4
+
+    expose:
+      - "3000"
+
+    depends_on:
+      init-logs:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+
+    volumes:
+      - ./logs/c4:/app/logs
+
+    networks:
+      - labnet
+
+    restart: unless-stopped
+    init: true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  # ==================================================
+  # MYSQL DATABASE
+  # ==================================================
+  db:
+    image: mysql:8.0
+
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-shop}
+      MYSQL_USER: ${MYSQL_USER:-shop}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-this-password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local-root-change-me}
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../myApplication/db/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+    networks:
+      - labnet
+
+    restart: unless-stopped
+
+    # Optional: access MySQL from the host machine only.
+    ports:
+      - "127.0.0.1:3306:3306"
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+
+# ==================================================
+# NETWORKS
+# ==================================================
+networks:
+  labnet:
+    driver: bridge
+
+# ==================================================
+# PERSISTENT DATABASE STORAGE
+# ==================================================
+volumes:
+  mysql_data:

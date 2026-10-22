@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backend Resource Monitor</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div><p class="eyebrow">A-3 · VARIABLE THRESHOLD</p><h1>Backend resource monitor</h1><p class="subtitle">Live container load, configured trigger limits, and remaining headroom</p></div>
+      <div class="connection"><i id="connectionDot"></i><span id="connectionText">Connecting</span></div>
+    </header>
+    <section class="summary" id="summary"></section>
+    <section class="grid" id="nodes"></section>
+    <footer><span>Refreshes every 2 seconds</span><span id="lastUpdate">Waiting for metrics</span><span>Thresholds are fixed settings; headroom moves opposite to load.</span></footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

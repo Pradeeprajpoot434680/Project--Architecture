@@ -1,0 +1,128 @@
+x-backend-common: &backend-common
+  build:
+    context: ../myApplication
+    dockerfile: Dockerfile
+  environment:
+    NODE_ENV: production
+    PORT: 3000
+    MYSQL_HOST: db
+    MYSQL_PORT: 3306
+    TRUST_PROXY: 1
+    MYSQL_DATABASE: ${MYSQL_DATABASE:-shop}
+    MYSQL_USER: ${MYSQL_USER:-shop}
+    MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+    JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+    LOG_DIR: logs
+    RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-60000}
+    RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-120}
+    RESOURCE_WORK_MAX: ${RESOURCE_WORK_MAX:-200000}
+    HAPROXY_AGENT_PORT: 9001
+    HAPROXY_CPU_THRESHOLD_PERCENT: ${HAPROXY_CPU_THRESHOLD_PERCENT:-85}
+    HAPROXY_MEMORY_THRESHOLD_PERCENT: ${HAPROXY_MEMORY_THRESHOLD_PERCENT:-90}
+  expose:
+    - "3000"
+    - "9001"
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: unless-stopped
+  init: true
+  deploy:
+    resources:
+      limits:
+        cpus: "1.0"
+        memory: 512M
+
+services:
+  backend1:
+    <<: *backend-common
+    hostname: backend1
+    volumes:
+      - backend1_logs:/app/logs
+  backend2:
+    <<: *backend-common
+    hostname: backend2
+    volumes:
+      - backend2_logs:/app/logs
+  backend3:
+    <<: *backend-common
+    hostname: backend3
+    volumes:
+      - backend3_logs:/app/logs
+  backend4:
+    <<: *backend-common
+    hostname: backend4
+    volumes:
+      - backend4_logs:/app/logs
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-shop}
+      MYSQL_USER: ${MYSQL_USER:-shop}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../myApplication/db/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+
+  haproxy:
+    image: haproxy:3.2-alpine
+    ports:
+      - "3000:80"
+      - "127.0.0.1:8404:8404"
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      backend1:
+        condition: service_started
+      backend2:
+        condition: service_started
+      backend3:
+        condition: service_started
+      backend4:
+        condition: service_started
+    restart: unless-stopped
+
+  monitor:
+    build:
+      context: ./monitor
+      dockerfile: Dockerfile
+    environment:
+      MONITOR_PORT: 8080
+      BACKENDS: backend1,backend2,backend3,backend4
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      backend1:
+        condition: service_started
+      backend2:
+        condition: service_started
+      backend3:
+        condition: service_started
+      backend4:
+        condition: service_started
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+
+volumes:
+  mysql_data:
+  backend1_logs:
+  backend2_logs:
+  backend3_logs:
+  backend4_logs:
