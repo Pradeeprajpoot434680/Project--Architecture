@@ -1,0 +1,157 @@
+services:
+  # Single HAProxy instance: request-rate tracking, Lua-based band
+  # selection, and routing to the four application backends below.
+  haproxy:
+    image: haproxy:3.2
+    container_name: haproxy
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8404:8404"
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ./haproxy/adaptive.lua:/usr/local/etc/haproxy/adaptive.lua:ro
+      # Shared threshold state: HAProxy reads it via Lua, read-only, every
+      # second (background task inside adaptive.lua).
+      - ./state:/state:ro
+    depends_on:
+      - c1
+      - c2
+      - c3
+      - c4
+    networks:
+      - ddosnet
+
+  # Primary backend: lowest request-rate band, most CPU and memory.
+  c1:
+    build: ./app
+    container_name: c1
+    restart: unless-stopped
+    environment:
+      APP_NAME: c1
+      APP_ROLE: primary-legitimate
+      # The load generator (tools/tf.js) requests /work?ms=700; honor the
+      # burst length server-side instead of the 100 ms default clamp.
+      MAX_WORK_MS: "700"
+    cpus: 2.0
+    mem_limit: 2g
+    networks:
+      - ddosnet
+
+  # Overflow backend for the T1..T2 band.
+  c2:
+    build: ./app
+    container_name: c2
+    restart: unless-stopped
+    environment:
+      APP_NAME: c2
+      APP_ROLE: overflow-legitimate
+      MAX_WORK_MS: "700"
+    cpus: 1.5
+    mem_limit: 1.5g
+    networks:
+      - ddosnet
+
+  # Lower-priority backend for the T2..T3 band.
+  c3:
+    build: ./app
+    container_name: c3
+    restart: unless-stopped
+    environment:
+      APP_NAME: c3
+      APP_ROLE: lower-priority-legitimate
+      MAX_WORK_MS: "700"
+    cpus: 1.0
+    mem_limit: 1g
+    networks:
+      - ddosnet
+
+  # Restricted backend for the >= T3 band. NOTE: CPU/memory limits only; no
+  # bandwidth limit is configured (Docker does not enforce one implicitly).
+  c4:
+    build: ./app
+    container_name: c4
+    restart: unless-stopped
+    environment:
+      APP_NAME: c4
+      APP_ROLE: restricted-suspicious
+      MAX_WORK_MS: "700"
+    cpus: 0.5
+    mem_limit: 512m
+    networks:
+      - ddosnet
+
+  # Independent Node.js controller: monitors Docker stats, adjusts the
+  # thresholds, writes the shared state file atomically. Needs the Docker
+  # socket ONLY for statistics; that socket is highly privileged (README).
+  controller:
+    build: ./controller
+    container_name: controller
+    restart: unless-stopped
+    environment:
+      STATE_DIR: /state
+      # Fast feedback config for demo speed: the controller polls docker stats
+      # more often so a saturated backend can pull the whole threshold ladder
+      # down within a few seconds. Keep this short enough that docker stats
+      # returns quickly on this host (a few hundred ms is safe).
+      MONITOR_INTERVAL_MS: "1000"
+      CPU_TARGET_HIGH_PERCENT: "80"
+      CPU_TARGET_LOW_PERCENT: "80"
+      # Backends saturate at ~1 core (single-process Node.js), so utilization
+      # is measured against min(quota, 1.0) cores; see controller/README notes
+      # and README.md section 8.
+      CPU_SATURATION_CORES: "1.0"
+      THRESHOLD_STEP: "1"
+      THRESHOLD_MIN: "10"
+      THRESHOLD_MAX: "400"
+      THRESHOLD_MIN_GAP: "5"
+      QUOTA_C1: "2.0"
+      QUOTA_C2: "1.5"
+      QUOTA_C3: "1.0"
+      QUOTA_C4: "0.5"
+      # c4 overload override: c4 never raises thresholds; sustained c4 overload
+      # only drives T3 down, throttled by the cooldown and released once c4 is
+      # below the release target (hysteresis). Shortened cooldown so T3 reacts
+      # within a couple of seconds too.
+      C4_OVERLOAD_HIGH_PERCENT: "80"
+      C4_OVERLOAD_RELEASE_PERCENT: "80"
+      C4_OVERLOAD_STEP: "1"
+      C4_OVERLOAD_COOLDOWN_MS: "5000"
+    volumes:
+      - ./state:/state
+      - /var/run/docker.sock:/var/run/docker.sock
+    # The controller runs as the non-root 'node' user (see
+    # controller/Dockerfile) and needs read/write access to the host Docker
+    # socket. The socket's group ID differs per host; override DOCKER_GID in
+    # a local .env file (e.g. `DOCKER_GID=984`) when it does not match.
+    group_add:
+      - "${DOCKER_GID:-999}"
+    depends_on:
+      - c1
+      - c2
+      - c3
+      - c4
+    networks:
+      - ddosnet
+
+  # Multi-source workload generator: a single container, but each client
+  # label is bound to its own alias IP on ddosnet (requires CAP_NET_ADMIN)
+  # so HAProxy's `track-sc0 src` stick table sees 30 distinct source IPs.
+  # Run manually (stop with Ctrl+C): docker compose run --rm loadgen
+  # loadgen:
+  #   build: ./tools
+  #   container_name: loadgen
+  #   restart: "no"
+  #   init: true
+  #   cap_add:
+  #     - NET_ADMIN
+  #   volumes:
+  #     - ./tools:/tools:ro
+  #   depends_on:
+  #     - haproxy
+  #   networks:
+  #     - ddosnet
+
+networks:
+  ddosnet:
+    driver: bridge

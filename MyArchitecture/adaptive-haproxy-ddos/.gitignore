@@ -1,0 +1,13 @@
+# Transient runtime artifacts: kept on the host, never tracked by git.
+state/controller.jsonl
+state/thresholds.tmp
+state/*.tmp
+
+# Local host-specific settings (.env holds only DOCKER_GID on this lab).
+.env
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
