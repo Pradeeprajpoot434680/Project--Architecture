@@ -286,10 +286,9 @@ identification; nothing here "proves" an IP is malicious
 
 | Condition (quotaCpuPercent) | Action on that backend's threshold |
 |---|---|
-| < 70% (recovery target) | increase by `THRESHOLD_STEP` = 2 |
-| 70%–80% | **no change** (dead-band prevents oscillation) |
-| 80%–(HIGH + OVERLOAD_WINDOW) | decrease by `THRESHOLD_STEP` |
-| >= HIGH + OVERLOAD_WINDOW (saturated) | decrease by `THRESHOLD_STEP` **× overload**, capped at `OVERLOAD_MAX_DELTA` per tick; the whole ladder slides down together |
+| < 80% | increase by the fixed recovery step `THRESHOLD_STEP` = 2 |
+| = 80% | no change |
+| > 80% | decrease by `CPU utilization - 80`, rounded to the nearest whole request (minimum decrease 1) |
 
 Mapping (`controller/controller.js`):
 
@@ -297,27 +296,12 @@ Mapping (`controller/controller.js`):
   IPs into the c2/c3/c4 bands. Underloaded c1 raises T1 to accept more traffic.
 - **C2 CPU -> T2.** Same policy applied to the T1..T2 boundary.
 - **C3 CPU -> T3.** Same policy applied to the T2..T3 boundary.
-- **C4 CPU: monitoring only — with one bounded overload override.** `t4`
-  does not exist. Normally C4's CPU is only logged in `controller.jsonl`.
-  The single exception: when c4 exceeds `C4_OVERLOAD_HIGH_PERCENT`  (80% of
-  its own quota), T3 is driven **down** by `C4_OVERLOAD_STEP`, at most once
-  per `C4_OVERLOAD_COOLDOWN_MS` (cooldown), and — when the ladder is near
-  its ordering floor — T2 / T1 are slid down with it. While the override is
-  engaged, owner-driven increases of the whole ladder (T1/T2/T3) are paused.
-  Once c4 falls below `C4_OVERLOAD_RELEASE_PERCENT` (70%) normal control
-  resumes. The override never raises any threshold and always keeps
-  `10 <= T1 < T2 < T3 <= 300` with gaps >= 5. Every engagement, release, and
-  decrease is logged with the c4 CPU utilization that triggered it.
+- **C4 CPU: monitoring only.** C4 has no threshold of its own and does not
+  change T1, T2, or T3.
 
-  Tuning for fast response: the controller samples `docker stats` every
-  `MONITOR_INTERVAL_MS` (default **100 ms**), and a saturated backend applies
-  `THRESHOLD_STEP × overload points above the 80% target — capped at
-  `OVERLOAD_MAX_DELTA` = **40** per tick. At 100% quota that is `2 × 20 = 40`
-  per tick, so the ladder falls from 300 toward 50 in roughly five to ten
-  seconds of sustained overload. Facultatively shrink `OVERLOAD_MAX_DELTA`
-  (slower, gentler), raise `OVERLOAD_COEFF` (more aggressive per tick), or
-  restore the 1 s polling interval if `docker stats` on this host is slow or
-  noisy on a busy system.
+For example, if C1 is at 92%, T1 decreases by 12. If C2 is at 10%, T2
+increases by 2. The decisions are independent for C1/T1, C2/T2, and C3/T3;
+the threshold ladder constraints may limit a proposed change at its bounds.
 
 Documented caveat: lowering a threshold does **not** mathematically guarantee
 that a specific backend's CPU drops. It changes *which source IPs map to
@@ -330,13 +314,16 @@ cost, band occupancy, and the spare capacity of other backends
 Hard invariants, enforced on every tick in `repairThresholds()`:
 
 - `10 <= T1 < T2 < T3 <= 300` (respecting `THRESHOLD_MIN`, `THRESHOLD_MAX`)
-- `T2 - T1 >= 5` and `T3 - T2 >= 5` (`THRESHOLD_MIN_GAP`)
+- `T2 - T1 >= 10` and `T3 - T2 >= 10` (`THRESHOLD_MIN_GAP`)
 
-When a proposed step violates a boundary, the documented correction is a
-top-down clamp: T1 is clamped into `[min, max - 2*gap]`, T2 into
-`[T1+gap, max-gap]`, T3 into `[T2+gap, max]`. Every correction is logged in
-the tick's `notes` array. Between 70% and 80% CPU nothing changes, so idle
-systems do not oscillate.
+When C2 or C3 is overloaded, the controller gives its decrease priority. If
+needed, it moves the preceding threshold(s) down to preserve the 10-point
+gaps; this prevents a low-CPU C1/C2 increase from forcing an overloaded
+backend's threshold back up. Otherwise it applies a top-down clamp: T1 into
+`[min, max - 2*gap]`, T2 into `[T1+gap, max-gap]`, and T3 into `[T2+gap, max]`.
+Every correction is logged in the tick's `notes` array. CPU below 80% steadily
+raises thresholds, including during idle time; reset the seed before each
+comparable experiment.
 
 At saturation the thresholds converge toward the boundaries: with all backends
 idle, thresholds drift up (bounded by `THRESHOLD_MAX = 300` and the gaps);
@@ -635,9 +622,21 @@ source identities in the stick table. Each client is paced by default
 per round), so the 30 per-IP rates straddle T1..T3 and traffic lands on all
 four backends; `backendDistribution` in the JSON report and the HAProxy stats
 page (`127.0.0.1:8404/_haproxy_stats;csv`) verify the split. The default
-pacing keeps c4 comfortably below its 80% overload trigger; to exercise the
-controller's c4-overload → T3 override, lower the pacing (e.g. base 20 ms or
-0) until c4's `quotaCpuPercent` exceeds 80 in `controller.jsonl`.
+pacing is intended for a bounded lab experiment. To exercise the adaptive
+controller, increase the paced workload gradually and watch the C1/T1,
+C2/T2, and C3/T3 decisions in `controller.jsonl`.
+
+For the host-run scripts, run these in separate terminals:
+
+```bash
+node tools/tf1.js 127.0.0.1 8080 10 3 250 200
+node tools/gu.js 127.0.0.1 8080 30 5
+```
+
+Host-run `tf1.js` sends XFF values `198.51.100.1`–`198.51.100.10`;
+`gu.js` sends `200.0.0.1` upward, assigning one unique address per session and
+keeping it for that session's 1–5 requests. HAProxy uses these values only for
+requests arriving from the trusted local Docker gateway.
 
 ### A repeatable end-to-end recipe
 
@@ -657,26 +656,12 @@ controller's c4-overload → T3 override, lower the pacing (e.g. base 20 ms or
 5. Stop the load and watch the recovery loop raise every threshold back
    toward its bounds.
 
-Fast-response variant: by default (since the last deploy) the controller polls
-`docker stats` every **100 ms** and uses an adaptive overload delta (`STEP ×
-load points above 80%`, capped at **40** per tick) so the whole threshold
-ladder can move from 300 toward 50 in about **five to ten seconds** of
-sustained overload. The `OVERLOAD_COEFF`, `OVERLOAD_MAX_DELTA`,
-`OVERLOAD_SATURATION_WINDOW` and `MONITOR_INTERVAL_MS` environment variables
-on the controller service tune this behaviour; restore the original 1 s polling
-and `STEP`-only deltas via `docker compose` if you need the gentler original
-behaviour.
-
-**Measured caveat (verified in the lab environment):** because each backend is
-a single-threaded Node.js process, c1 (2.0 quota) and c2 (1.5 quota) cap out
-at roughly every-value-cycles-around-50% and ~67% of quota — they can never
-reach the 80% "overload" trigger with ordinary CPU-bound requests. Their
-thresholds therefore drift *upward* under normal load and only ever go down
-when traffic lands entirely on c3/c4 (which can saturate relative to their
-smaller quotas). This asymmetry is an artifact of the Node single-process
-architecture, not of the control law; the control law itself is tested with
-the c1 (2.0) and c2 (1.5) cases documented but not exercised end-to-end.
-See [section 8](#8-cpu-normalization-method) for the underlying math.
+The controller polls Docker statistics every `MONITOR_INTERVAL_MS` (1 second
+in Compose; the actual interval can be longer while `docker stats` runs). Each
+sample applies the CPU rule once. The three thresholds are adjusted
+independently; they are not shifted as one ladder. Because CPU below 80% raises
+thresholds by two on every sample, thresholds rise during idle time. Reset the
+seed and record the threshold timeline for comparable experiments.
 
 Do **not** claim the adaptive policy outperforms fixed thresholds without
 recording the actual metrics from such experiments; nothing in this
@@ -698,7 +683,7 @@ the reference environment:
 | Threshold file contains malformed values | Both the Lua parser and the controller's parser reject anything that is not three positive, strictly increasing integers; Lua retains the last valid values, the controller falls back to the previous (or default) values and logs a warning. |
 | Controller container restarts | New controller reads `thresholds.txt` from disk, repairs ordering if needed, writes it back atomically, and keeps sampling. No gap in HAProxy behavior because the Lua task holds the previous values. |
 | A threshold hits `THRESHOLD_MIN` (10) or `THRESHOLD_MAX` (300) | Values are clamped; the `notes` array records the clamp. There is no oscillation because CPUs between 70% and 80% provoke no change. |
-| Threshold spacing constraint becomes active (`gap >= 5`) | Same top-down clamp strategy as above; every correction is logged. |
+| Threshold spacing constraint becomes active (`gap >= 10`) | Same top-down clamp strategy as above; every correction is logged. |
 | HAProxy container restarts | Lua re-reads the file at load time (`refresh_once()` at startup) so it never serves using built-in defaults unless the file is also unreadable, in which case builtin `50 100 150` apply until the file reappears. |
 
 ---

@@ -12,36 +12,20 @@
  *      never sustainably exceed one core regardless of `cpus:`; comparing
  *      against the full quota would make a 2-core backend look 50% busy at
  *      its true saturation point and thresholds would never react to load.
- *   3. Applies the control policy independently per controlled container:
- *        C1 -> T1, C2 -> T2, C3 -> T3
-
- *      CPU above the high target  (80%) -> decrease its threshold by STEP
- *      CPU below the low target   (70%) -> increase its threshold by STEP
- *      in between                        -> keep it unchanged
- *      c4 overload override: c4 handles the >= T3 band, so an overloaded c4
- *      must never push MORE traffic into the less restricted backends.
- *      While c4 exceeds C4_OVERLOAD_HIGH_PERCENT (80%) it therefore only
- *      ever drives T3 DOWN by C4_OVERLOAD_STEP, throttled by
- *      C4_OVERLOAD_COOLDOWN_MS, and released once c4 falls below
- *      C4_OVERLOAD_RELEASE_PERCENT (70%). While engaged, owner-driven
- *      increases of the whole ladder (T1/T2/T3) are paused, and a c4-driven
- *      T3 decrease slides T2 (and T1) down with it so it stays effective
- *      even when thresholds rest against THRESHOLD_MAX. The current default
- *      cooldown (300 ms) makes T3 react to c4 overload within a few ticks.
- *   4. Repairs/validates threshold ordering (T1 < T2 < T3, gaps >= 5, in the
- *      [10, 300] range) with a documented correction strategy.
+ *   3. Applies the CPU feedback policy independently: C1 -> T1, C2 -> T2,
+ *      C3 -> T3. Above 80%, decrease by the CPU excess over 80 percentage
+ *      points (rounded to an integer request); below 80%, increase by 2;
+ *      exactly 80% leaves the threshold unchanged. C4 is monitor-only.
+ *   4. Repairs/validates threshold ordering (T1 < T2 < T3, gaps >= 10, in
+ *      the [10, 300] range) with a documented correction strategy.
  *   5. Atomically writes /state/thresholds.txt (tmp file + rename) so
  *      HAProxy's Lua reader never sees a partially written file.
  *   6. Appends one structured JSON record per tick to /state/controller.jsonl.
  *
  * Environment variables (defaults match docker-compose.yml):
- *   STATE_DIR, MONITOR_INTERVAL_MS, CPU_TARGET_HIGH_PERCENT (80),
- *   CPU_TARGET_LOW_PERCENT (70), THRESHOLD_STEP (2), THRESHOLD_MIN (10),
- *   THRESHOLD_MAX (300), THRESHOLD_MIN_GAP (5), QUOTA_C1..QUOTA_C4,
- *   CPU_SATURATION_CORES, and the c4-overload override:
- *   C4_OVERLOAD_HIGH_PERCENT (80),
- *   C4_OVERLOAD_RELEASE_PERCENT (70), C4_OVERLOAD_STEP (2),
- *   C4_OVERLOAD_COOLDOWN_MS (300).
+ *   STATE_DIR, MONITOR_INTERVAL_MS, CPU_TARGET_PERCENT (80),
+ *   THRESHOLD_STEP (2), THRESHOLD_MIN (10), THRESHOLD_MAX (300),
+ *   THRESHOLD_MIN_GAP (10), QUOTA_C1..QUOTA_C4, and CPU_SATURATION_CORES.
  *
  * CPU normalization: `docker stats` reports CPU% on a "100% = one full host
  * core" scale. usableCores = min(quotaCores, CPU_SATURATION_CORES), and
@@ -69,8 +53,7 @@ function numFromEnv(name, fallback) {
 }
 
 const CONFIG = {
-  cpuTargetHighPercent: numFromEnv('CPU_TARGET_HIGH_PERCENT', 80),
-  cpuTargetLowPercent: numFromEnv('CPU_TARGET_LOW_PERCENT', 80),
+  cpuTargetPercent: numFromEnv('CPU_TARGET_PERCENT', 80),
   // Largest number of usable cores per backend: single-process Node.js
   // saturates at one core even when granted more via `cpus:`. Override when
   // changing the backend process model (e.g. cluster workers).
@@ -80,20 +63,15 @@ const CONFIG = {
   // short enough for rapid response but long enough for docker stats to
   // return consistently (a few hundred ms is safe on a quiet host).
   monitorIntervalMs: numFromEnv('MONITOR_INTERVAL_MS', 1000),
-  c4OverloadCooldownMs: numFromEnv('C4_OVERLOAD_COOLDOWN_MS', 5000),
-  thresholdStep: numFromEnv('THRESHOLD_STEP', 1),
+  thresholdStep: numFromEnv('THRESHOLD_STEP', 2),
   thresholdMin: numFromEnv('THRESHOLD_MIN', 10),
-  thresholdMax: numFromEnv('THRESHOLD_MAX', 400),
-  thresholdMinGap: numFromEnv('THRESHOLD_MIN_GAP', 5),
-  c4OverloadHighPercent: numFromEnv('C4_OVERLOAD_HIGH_PERCENT', 80),
-  c4OverloadReleasePercent: numFromEnv('C4_OVERLOAD_RELEASE_PERCENT', 70),
-  c4OverloadStep: numFromEnv('C4_OVERLOAD_STEP', 2)
+  thresholdMax: numFromEnv('THRESHOLD_MAX', 300),
+  thresholdMinGap: numFromEnv('THRESHOLD_MIN_GAP', 10)
 };
 
 const CONTAINERS = ['c1', 'c2', 'c3', 'c4'];
 
-// Threshold-to-container mapping: C1..C3 own their thresholds; c4 never
-// raises a threshold, but sustained c4 overload can drive T3 down.
+// Each of the first three backends owns one threshold. C4 is monitor-only.
 const THRESHOLD_OWNER = { t1: 'c1', t2: 'c2', t3: 'c3' };
 
 const CONTAINER_QUOTA_CORES = {
@@ -108,7 +86,7 @@ const THRESHOLDS_PATH = path.join(STATE_DIR, 'thresholds.txt');
 const THRESHOLDS_TMP_PATH = path.join(STATE_DIR, 'thresholds.tmp');
 const JSONL_LOG_PATH = path.join(STATE_DIR, 'controller.jsonl');
 
-const DEFAULT_THRESHOLDS = { t1: 190, t2: 300, t3: 350 };
+const DEFAULT_THRESHOLDS = { t1: 50, t2: 100, t3: 150 };
 
 // --------------------------------------------------------------------------
 // Small helpers
@@ -153,34 +131,47 @@ function parseThresholds(text) {
 
 /**
  * Correction strategy (documented in the README):
- *   - Clamp T1 into [min, max - 2*gap] so that two ordered higher thresholds
- *     can still fit below the maximum with the required gaps.
- *   - Clamp T2 into [T1 + gap, max - gap] so T3 always has room.
- *   - Clamp T3 into [T2 + gap, max].
+ *   - During a CPU_HIGH decrease of T3, preserve the decrease and cascade
+ *     preceding thresholds down as needed to maintain the gaps.
+ *   - During a CPU_HIGH decrease of T2, preserve it and move T1 down if needed.
+ *   - Otherwise clamp top-down, so recovery increases cannot break ordering.
  * Every step is logged. The result always satisfies
  *   T1 < T2 < T3,  T2 - T1 >= gap,  T3 - T2 >= gap,  min <= T1, T3 <= max.
- */function repairThresholds(proposal) {
+ */
+function repairThresholds(proposal, decreasePriority = []) {
   const { thresholdMin: MIN, thresholdMax: MAX, thresholdMinGap: GAP } = CONFIG;
   const notes = [];
   const before = { ...proposal };
 
   const clampedMaxT1 = MAX - 2 * GAP;
   const clampedMaxT2 = MAX - GAP;
-  let t1 = clamp(proposal.t1, MIN, clampedMaxT1);
-  if (t1 !== before.t1) {
-    notes.push('t1 clamped ' + before.t1 + ' -> ' + t1 + ' (bounds [' + MIN + ', ' + clampedMaxT1 + '])');
+  let t1;
+  let t2;
+  let t3;
+
+  if (decreasePriority.includes('t3')) {
+    // C3 is overloaded. Preserve its decrease and move preceding thresholds
+    // down as necessary to maintain the required gaps.
+    t3 = clamp(proposal.t3, MIN + 2 * GAP, MAX);
+    t2 = clamp(Math.min(proposal.t2, t3 - GAP), MIN + GAP, t3 - GAP);
+    t1 = clamp(Math.min(proposal.t1, t2 - GAP), MIN, t2 - GAP);
+  } else if (decreasePriority.includes('t2')) {
+    // C2 is overloaded. Do not let C1 recovery raise T1 enough to undo T2's
+    // decrease; lower T1 if required to preserve both the decrease and gap.
+    t2 = clamp(proposal.t2, MIN + GAP, clampedMaxT2);
+    t1 = clamp(Math.min(proposal.t1, t2 - GAP), MIN, t2 - GAP);
+    t3 = clamp(Math.max(proposal.t3, t2 + GAP), t2 + GAP, MAX);
+  } else {
+    // With no downstream overload, ordinary recovery obeys top-down bounds.
+    t1 = clamp(proposal.t1, MIN, clampedMaxT1);
+    t2 = clamp(proposal.t2, t1 + GAP, clampedMaxT2);
+    t3 = clamp(proposal.t3, t2 + GAP, MAX);
   }
 
-  const minT2 = t1 + GAP;
-  let t2 = clamp(proposal.t2, minT2, clampedMaxT2);
-  if (t2 !== before.t2) {
-    notes.push('t2 corrected ' + before.t2 + ' -> ' + t2 + ' (bounds [' + minT2 + ', ' + clampedMaxT2 + '])');
-  }
-
-  const minT3 = t2 + GAP;
-  let t3 = clamp(proposal.t3, minT3, MAX);
-  if (t3 !== before.t3) {
-    notes.push('t3 corrected ' + before.t3 + ' -> ' + t3 + ' (bounds [' + minT3 + ', ' + MAX + '])');
+  for (const [key, value] of Object.entries({ t1, t2, t3 })) {
+    if (value !== before[key]) {
+      notes.push(`${key} corrected ${before[key]} -> ${value} (ordering/range; decrease priority: ${decreasePriority.join(',') || 'none'})`);
+    }
   }
 
   // Final safety validation. With integer bounds this holds by construction; if
@@ -309,60 +300,19 @@ const normalizeMetrics = (rawStats) => {
 // Control policy
 // --------------------------------------------------------------------------
 
-// c4-overload override state (hysteresis + cooldown, see header).
-let c4OverloadEngaged = false;
-let lastC4DecreaseAt = 0;
-
 /**
  * Per-tick policy. Returns proposals plus notes. A controlled container
  * without a usable CPU metric gets no delta this tick (monitoring glitch
  * must not destabilize thresholds).
  *
  * Invariants on every proposal (enforced again by repairThresholds):
- *   10 <= T1 < T2 < T3 <= 300 with gaps >= 5; c4-driven motion of T3 is
- *   only ever negative; c4 can never cause a threshold to increase.
+ *   10 <= T1 < T2 < T3 <= 300 with at least 10 between adjacent thresholds.
  */
 function proposeThresholds(thresholds, metrics, nowMs) {
-  const step = CONFIG.thresholdStep;
   const proposal = {};
-  const notes = [];
   const decisions = {};
 
-
-  // ------------------------------------------------------------------------
-  // c4-overload override, evaluated first so the owner walk below can honor
-  // the hysteresis state.
-  //   c4 > HIGH  -> engage (T3 increases pause); every COOLDOWN_MS, T3 -STEP
-  //   HIGH..LOW  -> hold (hysteresis band, no changes from c4)
-  //   c4 < LOW   -> release; normal control resumes
-  // ------------------------------------------------------------------------
-  const c4Metric = metrics.c4;
-  const c4Cpu = c4Metric && Number.isFinite(c4Metric.quotaCpuPercent)
-    ? c4Metric.quotaCpuPercent
-    : null;
-  let pendingT3Decrease = 0;
-
-  if (c4Cpu !== null) {
-    if (c4Cpu > CONFIG.c4OverloadHighPercent) {
-      const wasEngaged = c4OverloadEngaged;
-      c4OverloadEngaged = true;
-      if (!wasEngaged) {
-        notes.push(`c4-overload engaged: c4 quotaCpuPercent=${c4Cpu} > ${CONFIG.c4OverloadHighPercent} -> owner-driven increases paused`);
-      }
-      if (nowMs - lastC4DecreaseAt >= CONFIG.c4OverloadCooldownMs) {
-        lastC4DecreaseAt = nowMs;
-        pendingT3Decrease = -CONFIG.c4OverloadStep;
-        notes.push(`c4-overload: c4 quotaCpuPercent=${c4Cpu} > ${CONFIG.c4OverloadHighPercent} -> T3 -${CONFIG.c4OverloadStep} (cooldown ${CONFIG.c4OverloadCooldownMs}ms)`);
-      }
-    } else if (c4Cpu < CONFIG.c4OverloadReleasePercent && c4OverloadEngaged) {
-      c4OverloadEngaged = false;
-      notes.push(`c4-overload released: c4 quotaCpuPercent=${c4Cpu} < ${CONFIG.c4OverloadReleasePercent} -> normal control resumed`);
-    }
-  } else {
-    notes.push('c4-overload: no usable c4 CPU metric; T3 not overridden this tick');
-  }
-
-  // ordinary owner gates; overloaded owner also flags a ladder slide
+  // Each backend owns one threshold: C1 -> T1, C2 -> T2, C3 -> T3.
   for (const key of ['t1', 't2', 't3']) {
     const container = THRESHOLD_OWNER[key];
     const metric = metrics[container];
@@ -370,45 +320,28 @@ function proposeThresholds(thresholds, metrics, nowMs) {
 
     if (metric && Number.isFinite(metric.quotaCpuPercent)) {
       const cpu = metric.quotaCpuPercent;
-      if (cpu > CONFIG.cpuTargetHighPercent) {
-        delta = -step;
-        decisions[key] = { container, condition: 'CPU_HIGH', cpuPercent: cpu, delta };
-      } else if (cpu < CONFIG.cpuTargetLowPercent) {
-        if ((key === 't3' || key === 't2' || key === 't1') && c4OverloadEngaged) {
-          // c4 overload is engaged: owner-driven increases are paused for the
-          // whole ladder. Otherwise an idle c2/c1 would re-pin T2/T1 against
-          // MAX every tick and defeat the c4-driven T3 decrease (the ladder
-          // {T1, T2, T3} is chained through the min-gap constraint).
-        } else {
-          delta = +step;
-          decisions[key] = { container, condition: 'CPU_LOW', cpuPercent: cpu, delta };
-        }
+      if (cpu > CONFIG.cpuTargetPercent) {
+        // Thresholds are integer request counts. Round the excess to the
+        // nearest whole request, with a minimum one-count decrease above 80.
+        delta = -Math.max(1, Math.round(cpu - CONFIG.cpuTargetPercent));
+        decisions[key] = {
+          container, condition: 'CPU_HIGH', cpuPercent: cpu,
+          cpuExcessPercent: round(cpu - CONFIG.cpuTargetPercent, 1), delta
+        };
+      } else if (cpu < CONFIG.cpuTargetPercent) {
+        delta = CONFIG.thresholdStep;
+        decisions[key] = { container, condition: 'CPU_LOW', cpuPercent: cpu, delta };
       } else {
         decisions[key] = { container, condition: 'CPU_NORMAL', cpuPercent: cpu, delta: 0 };
       }
     } else {
-      notes.push(`${key} (${container}): no usable CPU metric; keeping value`);
       decisions[key] = { container, condition: 'STATS_UNAVAILABLE', delta: 0 };
     }
 
     proposal[key] = thresholds[key] + delta;
   }
 
-  // Apply the c4-driven decrease (only ever negative) after the owner walk.
-  // If T3 would collide with the T1+gap/T2+gap chain, slide T2 (and T1) down
-  // with it, so the decrease stays effective even when the whole ladder
-  // currently rests against THRESHOLD_MAX.
-  if (pendingT3Decrease !== 0) {
-    proposal.t3 += pendingT3Decrease;
-    if (proposal.t3 < proposal.t2 + CONFIG.thresholdMinGap) {
-      proposal.t2 = proposal.t3 - CONFIG.thresholdMinGap;
-      if (proposal.t2 < proposal.t1 + CONFIG.thresholdMinGap) {
-        proposal.t1 = proposal.t2 - CONFIG.thresholdMinGap;
-      }
-    }
-  }
-
-  return { proposal, notes, decisions };
+  return { proposal, notes: [], decisions };
 }
 
 // --------------------------------------------------------------------------
@@ -432,7 +365,10 @@ function runTick() {
 
   const { proposal, notes: policyNotes, decisions } =
     proposeThresholds(thresholds, metrics, Date.now());
-  const repair = repairThresholds(proposal);
+  const decreasePriority = Object.entries(decisions)
+    .filter(([, decision]) => decision.condition === 'CPU_HIGH')
+    .map(([key]) => key);
+  const repair = repairThresholds(proposal, decreasePriority);
   const notes = [...policyNotes, ...repair.notes];
 
   if (repair.thresholds) {

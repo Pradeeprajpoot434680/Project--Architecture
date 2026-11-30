@@ -32,13 +32,40 @@ const ROUND = (v, digits) => {
  * engine busy (no I/O sleeps) so that /work?ms=N produces measurable host CPU
  * usage in the container.
  */
+// function burnCpu(ms) {
+//   if (ms <= 0) return 0;
+//   const deadlineNanos = process.hrtime.bigint() + BigInt(ms) * 1000000n;
+//   let sink = 1;
+//   while (process.hrtime.bigint() < deadlineNanos) {
+//     sink = (sink * 1103515245 + 12345) & 0x7fffffff;
+//   }
+//   return sink;
+// }
+
+/**
+ * Burns CPU for approximately 45% of the requested duration.
+ * The remaining time is spent yielding the CPU to the operating system.
+ *
+ * Example:
+ *   Requested 100 ms -> approximately 45 ms CPU work
+ *   Requested 200 ms -> approximately 90 ms CPU work
+ *   Requested 700 ms -> approximately 315 ms CPU work
+ */
 function burnCpu(ms) {
   if (ms <= 0) return 0;
-  const deadlineNanos = process.hrtime.bigint() + BigInt(ms) * 1000000n;
+
+  const CPU_WORK_RATIO = 0.45;
+  const actualWorkMs = Math.max(1, Math.floor(ms * CPU_WORK_RATIO));
+
+  const deadlineNanos =
+    process.hrtime.bigint() + BigInt(actualWorkMs) * 1000000n;
+
   let sink = 1;
+
   while (process.hrtime.bigint() < deadlineNanos) {
     sink = (sink * 1103515245 + 12345) & 0x7fffffff;
   }
+
   return sink;
 }
 

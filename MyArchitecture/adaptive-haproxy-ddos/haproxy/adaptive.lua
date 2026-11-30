@@ -26,8 +26,8 @@ local STATE_PATH = "/state/thresholds.txt"
 local REFRESH_INTERVAL_SECONDS = 1
 local FALLBACK_THRESHOLDS = { t1 = 190, t2 = 300, t3 = 350 }
 local THRESHOLD_MIN = 10
-local THRESHOLD_MAX = 400
-local THRESHOLD_MIN_GAP = 5
+local THRESHOLD_MAX = 300
+local THRESHOLD_MIN_GAP = 10
 
 local thresholds = {
   t1 = FALLBACK_THRESHOLDS.t1,
