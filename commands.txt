@@ -1,0 +1,1 @@
+node compare.js --architecture AdaptiveDDoSDefence --count 500 --per-ip 20 --concurrency 10 --work-ms 100

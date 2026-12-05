@@ -20,6 +20,7 @@ arguments for each run:
 
 ```sh
 node Scripts/compare.js --architecture adaptive --count 500 --per-ip 10 --concurrency 10 --work-ms 100
+node Scripts/compare.js --architecture AdaptiveDDoSDefence --count 500 --per-ip 10 --concurrency 10 --work-ms 100
 node Scripts/compare.js --architecture multi-level --count 500 --per-ip 10 --concurrency 10 --work-ms 100
 node Scripts/compare.js --architecture round-robin --count 500 --per-ip 10 --concurrency 10 --work-ms 100
 ```

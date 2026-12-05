@@ -34,16 +34,16 @@ function positiveInt(value, fallback, name, max) {
 
 const help = `Usage: node Scripts/compare.js --architecture NAME [options]
 
-Required: --architecture adaptive|multi-level|round-robin
+Required: --architecture adaptive|AdaptiveDDoSDefence|multi-level|round-robin
 Options:  --url URL             (default http://127.0.0.1:8080)
           --count N             total requests (default 100, max 5000)
-          --concurrency N       simultaneous requests (default 5, max 50)
+          --concurrency N       simultaneous requests (default 5, max 500)
           --per-ip N            requests sent before changing simulated IP (default 10)
           --work-ms N           /work CPU work parameter (default 100, max 1000)
           --timeout-ms N        per-request timeout (default 10000, max 120000)
           --label TEXT          optional experiment label
 
-Example: node Scripts/compare.js --architecture multi-level --count 500 --per-ip 10 --concurrency 10
+Example: node Scripts/compare.js --architecture AdaptiveDDoSDefence --count 500 --per-ip 5 --concurrency 10 --work-ms 100
 `;
 
 function percentile(sorted, p) {
@@ -54,9 +54,17 @@ function percentile(sorted, p) {
 async function main() {
   const opt = args(process.argv.slice(2));
   if (opt.help) { process.stdout.write(help); return; }
-  const architecture = opt.architecture;
-  if (!['adaptive', 'multi-level', 'round-robin'].includes(architecture)) {
-    throw new Error('Set --architecture to adaptive, multi-level, or round-robin.');
+  const architectureAliases = {
+    adaptive: 'adaptive',
+    'adaptive-ddos-defence': 'AdaptiveDDoSDefence',
+    adaptiveddosdefence: 'AdaptiveDDoSDefence',
+    'multilevel': 'multi-level',
+    'multi-level': 'multi-level',
+    'round-robin': 'round-robin'
+  };
+  const architecture = architectureAliases[opt.architecture?.toLowerCase()];
+  if (!architecture) {
+    throw new Error('Set --architecture to adaptive, AdaptiveDDoSDefence, multi-level, or round-robin.');
   }
   const base = new URL(opt.url || process.env.BASE_URL || 'http://127.0.0.1:8080');
   if (!['localhost', '127.0.0.1', '::1'].includes(base.hostname)) {

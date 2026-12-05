@@ -1,9 +1,9 @@
 {
-  "label": "adaptive-2026-12-05T10-45-48-847Z",
-  "architecture": "adaptive",
+  "label": "AdaptiveDDoSDefence-2026-12-05T17-14-37-716Z",
+  "architecture": "AdaptiveDDoSDefence",
   "target": "http://127.0.0.1:8080",
-  "startedAt": "2026-12-05T10:45:48.848Z",
-  "finishedAt": "2026-12-05T10:46:11.030Z",
+  "startedAt": "2026-12-05T17:14:37.716Z",
+  "finishedAt": "2026-12-05T17:15:00.660Z",
   "workload": {
     "totalRequests": 500,
     "concurrency": 10,
@@ -21,18 +21,16 @@
       "200": 500
     },
     "backendDistribution": {
-      "c1": 226,
-      "c2": 140,
-      "c3": 134
+      "c1": 500
     },
     "responseTimeMs": {
-      "average": 437.84,
-      "p50": 410.8,
-      "p95": 822.74,
-      "max": 2096.36
+      "average": 453.09,
+      "p50": 365.39,
+      "p95": 776.96,
+      "max": 2453.17
     },
-    "durationMs": 22181.73,
-    "throughputRequestsPerSecond": 22.54
+    "durationMs": 22942.4,
+    "throughputRequestsPerSecond": 21.79
   },
   "failures": []
 }

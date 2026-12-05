@@ -1,0 +1,1812 @@
+{
+  "label": "AdaptiveDDoSDefence-2026-12-05T17-34-57-483Z",
+  "architecture": "AdaptiveDDoSDefence",
+  "target": "http://127.0.0.1:8080",
+  "startedAt": "2026-12-05T17:34:57.484Z",
+  "finishedAt": "2026-12-05T17:35:30.388Z",
+  "workload": {
+    "totalRequests": 2000,
+    "concurrency": 50,
+    "requestsPerSimulatedIp": 195,
+    "simulatedIpCount": 11,
+    "workMs": 100,
+    "timeoutMs": 10000
+  },
+  "results": {
+    "sent": 2000,
+    "completed": 2000,
+    "successful": 1706,
+    "failed": 294,
+    "statusCodes": {
+      "200": 1706,
+      "503": 289,
+      "NETWORK_ERROR": 5
+    },
+    "backendDistribution": {
+      "c1": 325,
+      "c2": 393,
+      "c3": 426,
+      "c4": 562,
+      "unknown": 289
+    },
+    "responseTimeMs": {
+      "average": 797.07,
+      "p50": 551.58,
+      "p95": 2303.17,
+      "max": 9044.69
+    },
+    "durationMs": 32902.37,
+    "throughputRequestsPerSecond": 60.79
+  },
+  "failures": [
+    {
+      "request": 782,
+      "ip": "198.51.0.5",
+      "status": "NETWORK_ERROR",
+      "error": "fetch failed",
+      "latencyMs": 56.48
+    },
+    {
+      "request": 990,
+      "ip": "198.51.0.6",
+      "status": "NETWORK_ERROR",
+      "error": "fetch failed",
+      "latencyMs": 92.75
+    },
+    {
+      "request": 1291,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.62
+    },
+    {
+      "request": 1292,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.43
+    },
+    {
+      "request": 1293,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.48
+    },
+    {
+      "request": 1295,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.6
+    },
+    {
+      "request": 1294,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 3.42
+    },
+    {
+      "request": 1296,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.72
+    },
+    {
+      "request": 1297,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.35
+    },
+    {
+      "request": 1298,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.14
+    },
+    {
+      "request": 1299,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.1
+    },
+    {
+      "request": 1300,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.42
+    },
+    {
+      "request": 1301,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.47
+    },
+    {
+      "request": 1302,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.23
+    },
+    {
+      "request": 1303,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.37
+    },
+    {
+      "request": 1304,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.26
+    },
+    {
+      "request": 1305,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.06
+    },
+    {
+      "request": 1306,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.01
+    },
+    {
+      "request": 1307,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.02
+    },
+    {
+      "request": 1308,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 0.99
+    },
+    {
+      "request": 1309,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 0.97
+    },
+    {
+      "request": 1310,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.02
+    },
+    {
+      "request": 1311,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.04
+    },
+    {
+      "request": 1312,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.05
+    },
+    {
+      "request": 1313,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.06
+    },
+    {
+      "request": 1314,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.11
+    },
+    {
+      "request": 1315,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.17
+    },
+    {
+      "request": 1316,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.07
+    },
+    {
+      "request": 1317,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.1
+    },
+    {
+      "request": 1318,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.09
+    },
+    {
+      "request": 1319,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.05
+    },
+    {
+      "request": 1320,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.02
+    },
+    {
+      "request": 1321,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.06
+    },
+    {
+      "request": 1322,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.11
+    },
+    {
+      "request": 1323,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.24
+    },
+    {
+      "request": 1324,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 4.03
+    },
+    {
+      "request": 1325,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 4.1
+    },
+    {
+      "request": 1326,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.35
+    },
+    {
+      "request": 1327,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.2
+    },
+    {
+      "request": 1328,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.21
+    },
+    {
+      "request": 1329,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.17
+    },
+    {
+      "request": 1330,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.8
+    },
+    {
+      "request": 1331,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.59
+    },
+    {
+      "request": 1332,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.52
+    },
+    {
+      "request": 1333,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.55
+    },
+    {
+      "request": 1334,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.32
+    },
+    {
+      "request": 1335,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.74
+    },
+    {
+      "request": 1336,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.61
+    },
+    {
+      "request": 1337,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 3.58
+    },
+    {
+      "request": 1338,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 3.76
+    },
+    {
+      "request": 1339,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.36
+    },
+    {
+      "request": 1340,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.24
+    },
+    {
+      "request": 1341,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 2.16
+    },
+    {
+      "request": 1342,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 2.55
+    },
+    {
+      "request": 1343,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 2.36
+    },
+    {
+      "request": 1344,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 1.94
+    },
+    {
+      "request": 1345,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 2.8
+    },
+    {
+      "request": 1346,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 2.96
+    },
+    {
+      "request": 1347,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 3.69
+    },
+    {
+      "request": 1349,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 4.11
+    },
+    {
+      "request": 1350,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 4.15
+    },
+    {
+      "request": 1351,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 4.12
+    },
+    {
+      "request": 1348,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 7.83
+    },
+    {
+      "request": 1353,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 3.4
+    },
+    {
+      "request": 1354,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 2.97
+    },
+    {
+      "request": 1355,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 2.99
+    },
+    {
+      "request": 1352,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 7.17
+    },
+    {
+      "request": 1356,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 3.06
+    },
+    {
+      "request": 1357,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 2.79
+    },
+    {
+      "request": 1358,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 2.84
+    },
+    {
+      "request": 1359,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 2.82
+    },
+    {
+      "request": 1360,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 2.81
+    },
+    {
+      "request": 1361,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 2.82
+    },
+    {
+      "request": 1362,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 2.92
+    },
+    {
+      "request": 1363,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 2.89
+    },
+    {
+      "request": 1364,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 2.85
+    },
+    {
+      "request": 1365,
+      "ip": "198.51.0.7",
+      "status": "503",
+      "latencyMs": 2.86
+    },
+    {
+      "request": 1453,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.88
+    },
+    {
+      "request": 1454,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 1.03
+    },
+    {
+      "request": 1455,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.91
+    },
+    {
+      "request": 1456,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.87
+    },
+    {
+      "request": 1457,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.79
+    },
+    {
+      "request": 1458,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.79
+    },
+    {
+      "request": 1459,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 1.19
+    },
+    {
+      "request": 1460,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 1.02
+    },
+    {
+      "request": 1461,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.86
+    },
+    {
+      "request": 1462,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.77
+    },
+    {
+      "request": 1463,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 1.2
+    },
+    {
+      "request": 1464,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 1.61
+    },
+    {
+      "request": 1465,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 1.1
+    },
+    {
+      "request": 1466,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 1.18
+    },
+    {
+      "request": 1467,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.88
+    },
+    {
+      "request": 1468,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 1.23
+    },
+    {
+      "request": 1469,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.87
+    },
+    {
+      "request": 1470,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.72
+    },
+    {
+      "request": 1471,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.68
+    },
+    {
+      "request": 1472,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.64
+    },
+    {
+      "request": 1473,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.78
+    },
+    {
+      "request": 1474,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.78
+    },
+    {
+      "request": 1475,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 1.35
+    },
+    {
+      "request": 1476,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 1.14
+    },
+    {
+      "request": 1477,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.96
+    },
+    {
+      "request": 1478,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.9
+    },
+    {
+      "request": 1479,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.88
+    },
+    {
+      "request": 1480,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 1.32
+    },
+    {
+      "request": 1481,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 1.17
+    },
+    {
+      "request": 1482,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 1.08
+    },
+    {
+      "request": 1483,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.84
+    },
+    {
+      "request": 1484,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.69
+    },
+    {
+      "request": 1485,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.95
+    },
+    {
+      "request": 1486,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.98
+    },
+    {
+      "request": 1487,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.97
+    },
+    {
+      "request": 1488,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.79
+    },
+    {
+      "request": 1489,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.83
+    },
+    {
+      "request": 1490,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.84
+    },
+    {
+      "request": 1491,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.84
+    },
+    {
+      "request": 1492,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 0.9
+    },
+    {
+      "request": 1493,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.16
+    },
+    {
+      "request": 1494,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.67
+    },
+    {
+      "request": 1495,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.44
+    },
+    {
+      "request": 1496,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.36
+    },
+    {
+      "request": 1497,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.63
+    },
+    {
+      "request": 1498,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.6
+    },
+    {
+      "request": 1500,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 1.95
+    },
+    {
+      "request": 1499,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 3.07
+    },
+    {
+      "request": 1501,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.12
+    },
+    {
+      "request": 1502,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.17
+    },
+    {
+      "request": 1503,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.32
+    },
+    {
+      "request": 1504,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.32
+    },
+    {
+      "request": 1505,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.39
+    },
+    {
+      "request": 1506,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.32
+    },
+    {
+      "request": 1507,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.27
+    },
+    {
+      "request": 1508,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.35
+    },
+    {
+      "request": 1509,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.3
+    },
+    {
+      "request": 1510,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.31
+    },
+    {
+      "request": 1511,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.34
+    },
+    {
+      "request": 1512,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.29
+    },
+    {
+      "request": 1513,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.25
+    },
+    {
+      "request": 1514,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.32
+    },
+    {
+      "request": 1515,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.18
+    },
+    {
+      "request": 1516,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.13
+    },
+    {
+      "request": 1517,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.22
+    },
+    {
+      "request": 1518,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.12
+    },
+    {
+      "request": 1519,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.14
+    },
+    {
+      "request": 1520,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.21
+    },
+    {
+      "request": 1521,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.11
+    },
+    {
+      "request": 1522,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.2
+    },
+    {
+      "request": 1523,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.28
+    },
+    {
+      "request": 1524,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.33
+    },
+    {
+      "request": 1525,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.37
+    },
+    {
+      "request": 1526,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.92
+    },
+    {
+      "request": 1527,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 3.45
+    },
+    {
+      "request": 1529,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.99
+    },
+    {
+      "request": 1528,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 4.09
+    },
+    {
+      "request": 1530,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.91
+    },
+    {
+      "request": 1531,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.23
+    },
+    {
+      "request": 1532,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.08
+    },
+    {
+      "request": 1533,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.14
+    },
+    {
+      "request": 1534,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.24
+    },
+    {
+      "request": 1535,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.45
+    },
+    {
+      "request": 1536,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.78
+    },
+    {
+      "request": 1537,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.84
+    },
+    {
+      "request": 1538,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.66
+    },
+    {
+      "request": 1539,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.49
+    },
+    {
+      "request": 1540,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.17
+    },
+    {
+      "request": 1541,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.06
+    },
+    {
+      "request": 1542,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.1
+    },
+    {
+      "request": 1543,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.07
+    },
+    {
+      "request": 1544,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.1
+    },
+    {
+      "request": 1545,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.19
+    },
+    {
+      "request": 1546,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.23
+    },
+    {
+      "request": 1547,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.34
+    },
+    {
+      "request": 1548,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.46
+    },
+    {
+      "request": 1549,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.36
+    },
+    {
+      "request": 1550,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.36
+    },
+    {
+      "request": 1551,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.45
+    },
+    {
+      "request": 1552,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.51
+    },
+    {
+      "request": 1553,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.57
+    },
+    {
+      "request": 1554,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.56
+    },
+    {
+      "request": 1555,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.25
+    },
+    {
+      "request": 1556,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.1
+    },
+    {
+      "request": 1557,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.08
+    },
+    {
+      "request": 1558,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.02
+    },
+    {
+      "request": 1559,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2
+    },
+    {
+      "request": 1560,
+      "ip": "198.51.0.8",
+      "status": "503",
+      "latencyMs": 2.14
+    },
+    {
+      "request": 1650,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.01
+    },
+    {
+      "request": 1651,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.01
+    },
+    {
+      "request": 1652,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.1
+    },
+    {
+      "request": 1653,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.94
+    },
+    {
+      "request": 1654,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.86
+    },
+    {
+      "request": 1655,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.91
+    },
+    {
+      "request": 1656,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.76
+    },
+    {
+      "request": 1657,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.69
+    },
+    {
+      "request": 1658,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.04
+    },
+    {
+      "request": 1659,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.84
+    },
+    {
+      "request": 1660,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.8
+    },
+    {
+      "request": 1661,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.71
+    },
+    {
+      "request": 1662,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.66
+    },
+    {
+      "request": 1663,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.61
+    },
+    {
+      "request": 1664,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.76
+    },
+    {
+      "request": 1665,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.15
+    },
+    {
+      "request": 1666,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.81
+    },
+    {
+      "request": 1667,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.86
+    },
+    {
+      "request": 1668,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.86
+    },
+    {
+      "request": 1669,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.11
+    },
+    {
+      "request": 1670,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.07
+    },
+    {
+      "request": 1671,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.54
+    },
+    {
+      "request": 1672,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.34
+    },
+    {
+      "request": 1673,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.95
+    },
+    {
+      "request": 1674,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.79
+    },
+    {
+      "request": 1675,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.94
+    },
+    {
+      "request": 1676,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.95
+    },
+    {
+      "request": 1677,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.93
+    },
+    {
+      "request": 1678,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.86
+    },
+    {
+      "request": 1679,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.03
+    },
+    {
+      "request": 1680,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.87
+    },
+    {
+      "request": 1681,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 0.92
+    },
+    {
+      "request": 1682,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.03
+    },
+    {
+      "request": 1683,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.26
+    },
+    {
+      "request": 1684,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.18
+    },
+    {
+      "request": 1685,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.21
+    },
+    {
+      "request": 1686,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.17
+    },
+    {
+      "request": 1687,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1
+    },
+    {
+      "request": 1688,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.35
+    },
+    {
+      "request": 1689,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.23
+    },
+    {
+      "request": 1690,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.26
+    },
+    {
+      "request": 1691,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.55
+    },
+    {
+      "request": 1692,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.36
+    },
+    {
+      "request": 1693,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.98
+    },
+    {
+      "request": 1694,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.95
+    },
+    {
+      "request": 1695,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.27
+    },
+    {
+      "request": 1696,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.57
+    },
+    {
+      "request": 1697,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.69
+    },
+    {
+      "request": 1698,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.56
+    },
+    {
+      "request": 1699,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.42
+    },
+    {
+      "request": 1700,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.13
+    },
+    {
+      "request": 1701,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.19
+    },
+    {
+      "request": 1702,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.02
+    },
+    {
+      "request": 1703,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.42
+    },
+    {
+      "request": 1704,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.36
+    },
+    {
+      "request": 1705,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.46
+    },
+    {
+      "request": 1706,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.22
+    },
+    {
+      "request": 1707,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.2
+    },
+    {
+      "request": 1708,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.04
+    },
+    {
+      "request": 1709,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.86
+    },
+    {
+      "request": 1710,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.77
+    },
+    {
+      "request": 1711,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.03
+    },
+    {
+      "request": 1712,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.13
+    },
+    {
+      "request": 1713,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.21
+    },
+    {
+      "request": 1714,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.9
+    },
+    {
+      "request": 1715,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.03
+    },
+    {
+      "request": 1716,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.03
+    },
+    {
+      "request": 1717,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.06
+    },
+    {
+      "request": 1718,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.81
+    },
+    {
+      "request": 1719,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.8
+    },
+    {
+      "request": 1720,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.96
+    },
+    {
+      "request": 1721,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.36
+    },
+    {
+      "request": 1722,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.44
+    },
+    {
+      "request": 1723,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.54
+    },
+    {
+      "request": 1724,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.3
+    },
+    {
+      "request": 1725,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.26
+    },
+    {
+      "request": 1726,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.21
+    },
+    {
+      "request": 1727,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.24
+    },
+    {
+      "request": 1728,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.13
+    },
+    {
+      "request": 1729,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.94
+    },
+    {
+      "request": 1730,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.7
+    },
+    {
+      "request": 1731,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.68
+    },
+    {
+      "request": 1732,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.58
+    },
+    {
+      "request": 1733,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.63
+    },
+    {
+      "request": 1734,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.62
+    },
+    {
+      "request": 1735,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.88
+    },
+    {
+      "request": 1736,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.94
+    },
+    {
+      "request": 1737,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.97
+    },
+    {
+      "request": 1738,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.72
+    },
+    {
+      "request": 1739,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.67
+    },
+    {
+      "request": 1740,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.56
+    },
+    {
+      "request": 1741,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.75
+    },
+    {
+      "request": 1742,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.85
+    },
+    {
+      "request": 1743,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.07
+    },
+    {
+      "request": 1744,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 1.96
+    },
+    {
+      "request": 1745,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.04
+    },
+    {
+      "request": 1746,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.38
+    },
+    {
+      "request": 1747,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.64
+    },
+    {
+      "request": 1748,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.49
+    },
+    {
+      "request": 1749,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.14
+    },
+    {
+      "request": 1750,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 2.76
+    },
+    {
+      "request": 1751,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 3.17
+    },
+    {
+      "request": 1752,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 3.38
+    },
+    {
+      "request": 1753,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 4.37
+    },
+    {
+      "request": 1754,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 4.29
+    },
+    {
+      "request": 1755,
+      "ip": "198.51.0.9",
+      "status": "503",
+      "latencyMs": 4.07
+    },
+    {
+      "request": 1902,
+      "ip": "198.51.0.10",
+      "status": "NETWORK_ERROR",
+      "error": "fetch failed",
+      "latencyMs": 1280.53
+    },
+    {
+      "request": 1898,
+      "ip": "198.51.0.10",
+      "status": "NETWORK_ERROR",
+      "error": "fetch failed",
+      "latencyMs": 1372.95
+    },
+    {
+      "request": 1894,
+      "ip": "198.51.0.10",
+      "status": "NETWORK_ERROR",
+      "error": "fetch failed",
+      "latencyMs": 1464.04
+    }
+  ]
+}

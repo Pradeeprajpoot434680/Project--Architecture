@@ -1,0 +1,37 @@
+{
+  "label": "AdaptiveDDoSDefence-2026-12-05T17-20-30-897Z",
+  "architecture": "AdaptiveDDoSDefence",
+  "target": "http://127.0.0.1:8080",
+  "startedAt": "2026-12-05T17:20:30.898Z",
+  "finishedAt": "2026-12-05T17:20:46.099Z",
+  "workload": {
+    "totalRequests": 500,
+    "concurrency": 10,
+    "requestsPerSimulatedIp": 20,
+    "simulatedIpCount": 25,
+    "workMs": 100,
+    "timeoutMs": 10000
+  },
+  "results": {
+    "sent": 500,
+    "completed": 500,
+    "successful": 500,
+    "failed": 0,
+    "statusCodes": {
+      "200": 500
+    },
+    "backendDistribution": {
+      "c1": 294,
+      "c2": 206
+    },
+    "responseTimeMs": {
+      "average": 298.27,
+      "p50": 229.27,
+      "p95": 697.3,
+      "max": 2088.71
+    },
+    "durationMs": 15200.47,
+    "throughputRequestsPerSecond": 32.89
+  },
+  "failures": []
+}
