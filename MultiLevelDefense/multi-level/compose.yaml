@@ -1,0 +1,125 @@
+services:
+  lb1:
+    image: haproxy:3.2
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:9999:9999"
+    volumes:
+      - ./haproxy/lb1.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      - lb2
+      - lb3
+    networks: [labnet]
+    restart: unless-stopped
+
+  lb2:
+    image: haproxy:3.2
+    expose: ["8081"]
+    volumes:
+      - ./haproxy/lb2.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on: [c1, c2]
+    networks: [labnet]
+    restart: unless-stopped
+
+  lb3:
+    image: haproxy:3.2
+    expose: ["8082"]
+    volumes:
+      - ./haproxy/lb3.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on: [c3, c4]
+    networks: [labnet]
+    restart: unless-stopped
+
+  c1:
+    build: ../../MyArchitecture/adaptive-haproxy-ddos/app
+    environment:
+      APP_NAME: c1
+      APP_ROLE: low-rate-primary
+      MAX_WORK_MS: "700"
+    cpus: 2.0
+    mem_limit: 2g
+    expose: ["3000"]
+    networks: [labnet]
+    restart: unless-stopped
+
+  c2:
+    build: ../../MyArchitecture/adaptive-haproxy-ddos/app
+    environment:
+      APP_NAME: c2
+      APP_ROLE: low-rate-limited
+      MAX_WORK_MS: "700"
+    cpus: 1.5
+    mem_limit: 1536m
+    expose: ["3000"]
+    networks: [labnet]
+    restart: unless-stopped
+
+  tc-c2:
+    build: ../../Architectures/A-2-Multi-Level-Defense-System/shaping
+    network_mode: service:c2
+    cap_add: [NET_ADMIN]
+    environment:
+      RATE_MBIT: "20"
+    volumes:
+      - ../../Architectures/A-2-Multi-Level-Defense-System/shaping/apply-egress.sh:/apply-egress.sh:ro
+    command: ["/bin/sh", "/apply-egress.sh"]
+    depends_on:
+      c2:
+        condition: service_started
+    restart: unless-stopped
+
+  c3:
+    build: ../../MyArchitecture/adaptive-haproxy-ddos/app
+    environment:
+      APP_NAME: c3
+      APP_ROLE: high-rate-limited
+      MAX_WORK_MS: "700"
+    cpus: 1.0
+    mem_limit: 1g
+    expose: ["3000"]
+    networks: [labnet]
+    restart: unless-stopped
+
+  tc-c3:
+    build: ../../Architectures/A-2-Multi-Level-Defense-System/shaping
+    network_mode: service:c3
+    cap_add: [NET_ADMIN]
+    environment:
+      RATE_MBIT: "5"
+    volumes:
+      - ../../Architectures/A-2-Multi-Level-Defense-System/shaping/apply-egress.sh:/apply-egress.sh:ro
+    command: ["/bin/sh", "/apply-egress.sh"]
+    depends_on:
+      c3:
+        condition: service_started
+    restart: unless-stopped
+
+  c4:
+    build: ../../MyArchitecture/adaptive-haproxy-ddos/app
+    environment:
+      APP_NAME: c4
+      APP_ROLE: highest-rate-limited
+      MAX_WORK_MS: "700"
+    cpus: 0.5
+    mem_limit: 512m
+    expose: ["3000"]
+    networks: [labnet]
+    restart: unless-stopped
+
+  tc-c4:
+    build: ../../Architectures/A-2-Multi-Level-Defense-System/shaping
+    network_mode: service:c4
+    cap_add: [NET_ADMIN]
+    environment:
+      RATE_MBIT: "1"
+    volumes:
+      - ../../Architectures/A-2-Multi-Level-Defense-System/shaping/apply-egress.sh:/apply-egress.sh:ro
+    command: ["/bin/sh", "/apply-egress.sh"]
+    depends_on:
+      c4:
+        condition: service_started
+    restart: unless-stopped
+
+networks:
+  labnet:
+    driver: bridge

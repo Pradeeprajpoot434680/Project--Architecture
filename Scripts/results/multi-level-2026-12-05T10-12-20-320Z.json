@@ -1,0 +1,36 @@
+{
+  "label": "multi-level-2026-12-05T10-12-20-320Z",
+  "architecture": "multi-level",
+  "target": "http://127.0.0.1:8080",
+  "startedAt": "2026-12-05T10:12:20.320Z",
+  "finishedAt": "2026-12-05T10:12:25.006Z",
+  "workload": {
+    "totalRequests": 100,
+    "concurrency": 10,
+    "requestsPerSimulatedIp": 10,
+    "simulatedIpCount": 10,
+    "workMs": 100,
+    "timeoutMs": 10000
+  },
+  "results": {
+    "sent": 100,
+    "completed": 100,
+    "successful": 100,
+    "failed": 0,
+    "statusCodes": {
+      "200": 100
+    },
+    "backendDistribution": {
+      "c1": 100
+    },
+    "responseTimeMs": {
+      "average": 441.22,
+      "p50": 366.7,
+      "p95": 780.72,
+      "max": 2107.35
+    },
+    "durationMs": 4685.33,
+    "throughputRequestsPerSecond": 21.34
+  },
+  "failures": []
+}

@@ -1,0 +1,67 @@
+services:
+  haproxy:
+    image: haproxy:3.2
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:9998:9999"
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      - c1
+      - c2
+      - c3
+      - c4
+    networks: [labnet]
+    restart: unless-stopped
+
+  c1:
+    build: ../MyArchitecture/adaptive-haproxy-ddos/app
+    environment:
+      APP_NAME: c1
+      APP_ROLE: round-robin
+      MAX_WORK_MS: "700"
+    cpus: 2.0
+    mem_limit: 2g
+    expose: ["3000"]
+    networks: [labnet]
+    restart: unless-stopped
+
+  c2:
+    build: ../MyArchitecture/adaptive-haproxy-ddos/app
+    environment:
+      APP_NAME: c2
+      APP_ROLE: round-robin
+      MAX_WORK_MS: "700"
+    cpus: 2.0
+    mem_limit: 2g
+    expose: ["3000"]
+    networks: [labnet]
+    restart: unless-stopped
+
+  c3:
+    build: ../MyArchitecture/adaptive-haproxy-ddos/app
+    environment:
+      APP_NAME: c3
+      APP_ROLE: round-robin
+      MAX_WORK_MS: "700"
+    cpus: 2.0
+    mem_limit: 2g
+    expose: ["3000"]
+    networks: [labnet]
+    restart: unless-stopped
+
+  c4:
+    build: ../MyArchitecture/adaptive-haproxy-ddos/app
+    environment:
+      APP_NAME: c4
+      APP_ROLE: round-robin
+      MAX_WORK_MS: "700"
+    cpus: 2.0
+    mem_limit: 2g
+    expose: ["3000"]
+    networks: [labnet]
+    restart: unless-stopped
+
+networks:
+  labnet:
+    driver: bridge

@@ -1,0 +1,39 @@
+{
+  "label": "round-robin-2026-12-05T10-19-55-376Z",
+  "architecture": "round-robin",
+  "target": "http://127.0.0.1:8080",
+  "startedAt": "2026-12-05T10:19:55.377Z",
+  "finishedAt": "2026-12-05T10:20:01.232Z",
+  "workload": {
+    "totalRequests": 500,
+    "concurrency": 20,
+    "requestsPerSimulatedIp": 80,
+    "simulatedIpCount": 7,
+    "workMs": 100,
+    "timeoutMs": 10000
+  },
+  "results": {
+    "sent": 500,
+    "completed": 500,
+    "successful": 500,
+    "failed": 0,
+    "statusCodes": {
+      "200": 500
+    },
+    "backendDistribution": {
+      "c1": 125,
+      "c2": 125,
+      "c3": 125,
+      "c4": 125
+    },
+    "responseTimeMs": {
+      "average": 227.27,
+      "p50": 183.92,
+      "p95": 368.3,
+      "max": 594.45
+    },
+    "durationMs": 5855.32,
+    "throughputRequestsPerSecond": 85.39
+  },
+  "failures": []
+}

@@ -1,0 +1,38 @@
+{
+  "label": "adaptive-2026-12-05T10-40-40-398Z",
+  "architecture": "adaptive",
+  "target": "http://127.0.0.1:8080",
+  "startedAt": "2026-12-05T10:40:40.398Z",
+  "finishedAt": "2026-12-05T10:41:02.509Z",
+  "workload": {
+    "totalRequests": 500,
+    "concurrency": 10,
+    "requestsPerSimulatedIp": 5,
+    "simulatedIpCount": 100,
+    "workMs": 100,
+    "timeoutMs": 10000
+  },
+  "results": {
+    "sent": 500,
+    "completed": 500,
+    "successful": 500,
+    "failed": 0,
+    "statusCodes": {
+      "200": 500
+    },
+    "backendDistribution": {
+      "c1": 213,
+      "c2": 143,
+      "c3": 144
+    },
+    "responseTimeMs": {
+      "average": 436.68,
+      "p50": 411.34,
+      "p95": 824.44,
+      "max": 2095.47
+    },
+    "durationMs": 22110.35,
+    "throughputRequestsPerSecond": 22.61
+  },
+  "failures": []
+}
