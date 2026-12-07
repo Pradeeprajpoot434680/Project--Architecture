@@ -1,0 +1,36 @@
+{
+  "label": "MultiLevelDefence-2026-12-07T18-47-25-406Z",
+  "architecture": "MultiLevelDefence",
+  "target": "http://127.0.0.1:8080",
+  "startedAt": "2026-12-07T18:47:25.406Z",
+  "finishedAt": "2026-12-07T18:48:03.583Z",
+  "workload": {
+    "totalRequests": 800,
+    "concurrency": 10,
+    "requestsPerSimulatedIp": 9,
+    "simulatedIpCount": 89,
+    "workMs": 100,
+    "timeoutMs": 10000
+  },
+  "results": {
+    "sent": 800,
+    "completed": 800,
+    "successful": 800,
+    "failed": 0,
+    "statusCodes": {
+      "200": 800
+    },
+    "backendDistribution": {
+      "c1": 800
+    },
+    "responseTimeMs": {
+      "average": 473.54,
+      "p50": 405.84,
+      "p95": 866.97,
+      "max": 2101.42
+    },
+    "durationMs": 38175.37,
+    "throughputRequestsPerSecond": 20.96
+  },
+  "failures": []
+}

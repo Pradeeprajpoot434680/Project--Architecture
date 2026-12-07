@@ -1,1 +1,111 @@
-node compare.js --architecture AdaptiveDDoSDefence --count 500 --per-ip 20 --concurrency 10 --work-ms 100
+% Overleaf-ready comparison tables generated from Scripts/results JSON reports.
+% Compile with pdfLaTeX. Requires booktabs, longtable, pdflscape, array.
+\documentclass[10pt]{article}
+\usepackage[margin=1.2cm]{geometry}
+\usepackage{booktabs,longtable,pdflscape,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\renewcommand{\arraystretch}{1.15}
+\begin{document}
+\title{Comparison of DDoS Defense Architectures under Concurrent Genuine-User Traffic}
+\author{Experimental Results}
+\date{December 2026}
+\maketitle
+\section*{Method}
+Each architecture was tested with eight recorded workload profiles. The DDoS/load-generator and genuine-user reports are presented separately. Genuine-user requests ran concurrently with the corresponding load test according to the experiment procedure. Values below are transcribed from the saved JSON reports; no missing values were estimated. Success is an HTTP 2xx/3xx response. Backend ``unknown'' generally represents responses without the application JSON identity (commonly HAProxy 503 responses); status-code counts are shown for context. Latency figures are milliseconds. The workload profiles differ between cases, so comparisons should be made across architectures within the same case.
+\begin{landscape}
+\section*{DDoS/load-generator traffic}
+\scriptsize
+\begin{longtable}{r l r r r r r p{3.0cm} p{3.0cm} r r}
+\caption{Load-generator outcomes by architecture and workload.}\\
+\toprule Case & Architecture & Sent & Req/IP & Conc. & Success & Failed & Status codes & Backend distribution & P95 (ms) & RPS\\
+\midrule\endfirsthead
+\toprule Case & Architecture & Sent & Req/IP & Conc. & Success & Failed & Status codes & Backend distribution & P95 (ms) & RPS\\
+\midrule\endhead
+
+1 & Adaptive DDoS Defence & 800 & 9 & 10 & 800 & 0 & 200:800 & c1:800 & 865.19 & 21.01\\
+1 & Multi-Level Defence & 800 & 9 & 10 & 800 & 0 & 200:800 & c1:800 & 866.97 & 20.96\\
+1 & Round Robin & 800 & 9 & 10 & 800 & 0 & 200:800 & c1:202, c2:201, c3:201, c4:196 & 500.19 & 69.54\\
+\midrule
+2 & Adaptive DDoS Defence & 1200 & 30 & 15 & 1198 & 2 & 200:1198, NETWORK_ERROR:2 & c1:374, c2:464, c3:356, c4:4 & 639.12 & 53.12\\
+2 & Multi-Level Defence & 1200 & 30 & 15 & 239 & 961 & 200:239, 503:961 & c1:239, unknown:961 & 695.91 & 103.8\\
+2 & Round Robin & 1200 & 30 & 15 & 1200 & 0 & 200:1200 & c1:299, c2:303, c3:304, c4:294 & 700.07 & 73.18\\
+\midrule
+3 & Adaptive DDoS Defence & 1500 & 45 & 20 & 1500 & 0 & 200:1500 & c1:336, c2:384, c3:368, c4:412 & 735.4 & 64.18\\
+3 & Multi-Level Defence & 1500 & 45 & 20 & 245 & 1255 & 200:245, 503:1255 & c1:245, unknown:1255 & 867.11 & 128.84\\
+3 & Round Robin & 1500 & 45 & 20 & 1500 & 0 & 200:1500 & c1:398, c2:408, c3:394, c4:300 & 957.68 & 71.39\\
+\midrule
+4 & Adaptive DDoS Defence & 2000 & 75 & 20 & 2000 & 0 & 200:2000 & c1:438, c2:492, c3:453, c4:617 & 921.54 & 49.36\\
+4 & Multi-Level Defence & 2000 & 75 & 20 & 1800 & 200 & 200:1800, 503:200 & c1:1150, c2:650, unknown:200 & 1499.77 & 32.54\\
+4 & Round Robin & 2000 & 75 & 20 & 2000 & 0 & 200:2000 & c1:520, c2:536, c3:516, c4:428 & 946.31 & 68.92\\
+\midrule
+5 & Adaptive DDoS Defence & 2500 & 90 & 15 & 2500 & 0 & 200:2500 & c1:568, c2:593, c3:516, c4:823 & 866.53 & 37.43\\
+5 & Multi-Level Defence & 2500 & 90 & 15 & 2500 & 0 & 200:2500 & c1:1400, c2:1100 & 1097.92 & 29.57\\
+5 & Round Robin & 2500 & 90 & 15 & 2500 & 0 & 200:2500 & c1:629, c2:664, c3:675, c4:532 & 827.38 & 68.74\\
+\midrule
+6 & Adaptive DDoS Defence & 2500 & 140 & 20 & 2498 & 2 & 200:2498, NETWORK_ERROR:2 & c1:392, c2:552, c3:548, c4:1006 & 1190.04 & 36.63\\
+6 & Multi-Level Defence & 2500 & 140 & 20 & 2498 & 2 & 200:2498, NETWORK_ERROR:2 & c1:898, c2:900, c3:700 & 1315.24 & 34.57\\
+6 & Round Robin & 2500 & 140 & 20 & 2499 & 1 & 200:2499, NETWORK_ERROR:1 & c1:679, c2:649, c3:690, c4:481 & 1008.78 & 64.72\\
+\midrule
+7 & Adaptive DDoS Defence & 3500 & 200 & 50 & 2151 & 1349 & 200:2151, 503:1341, NETWORK_ERROR:8 & c1:286, c2:506, c3:460, c4:899, unknown:1341 & 2150.73 & 71.15\\
+7 & Multi-Level Defence & 3500 & 200 & 50 & 3497 & 3 & 200:3497, NETWORK_ERROR:3 & c1:900, c2:900, c3:850, c4:847 & 2010.76 & 53.42\\
+7 & Round Robin & 3500 & 200 & 50 & 3499 & 1 & 200:3499, NETWORK_ERROR:1 & c1:937, c2:907, c3:922, c4:733 & 1316.1 & 70.17\\
+\midrule
+8 & Adaptive DDoS Defence & 5000 & 200 & 75 & 2147 & 2853 & 200:2147, 503:2784, NETWORK_ERROR:69 & c1:356, c2:504, c3:394, c4:893, unknown:2784 & 2456.98 & 102.1\\
+8 & Multi-Level Defence & 5000 & 200 & 75 & 4674 & 326 & 200:4674, 503:299, NETWORK_ERROR:27 & c1:1136, c2:1249, c3:1250, c4:1039, unknown:299 & 1832.7 & 77.15\\
+8 & Round Robin & 5000 & 200 & 75 & 1889 & 3111 & 200:1889, 503:3094, NETWORK_ERROR:17 & c1:473, c2:469, c3:471, c4:476, unknown:3094 & 2099.77 & 165.28\\
+\midrule
+\bottomrule
+\end{longtable}
+\section*{Genuine-user traffic during load}
+\begin{longtable}{r l r r r r r r p{2.5cm} p{3.0cm} r r r}
+\caption{Genuine-user service outcomes by architecture and workload.}\\
+\toprule Case & Architecture & Users & Conc. & Work (ms) & Sent & Success & Failed & Status codes & Backend distribution & Avg (ms) & P95 (ms) & Max (ms)\\
+\midrule\endfirsthead
+\toprule Case & Architecture & Users & Conc. & Work (ms) & Sent & Success & Failed & Status codes & Backend distribution & Avg (ms) & P95 (ms) & Max (ms)\\
+\midrule\endhead
+
+1 & Adaptive DDoS Defence & 50 & 5 & 20 & 145 & 145 & 0 & 200:145 & c1:145 & 541.69 & 910.56 & 3442.63\\
+1 & Multi-Level Defence & 50 & 5 & 20 & 140 & 140 & 0 & 200:140 & c1:140 & 559.17 & 944.51 & 3524.8\\
+1 & Round Robin & 50 & 5 & 20 & 155 & 155 & 0 & 200:155 & c1:37, c2:37, c3:38, c4:43 & 164.5 & 836.88 & 958.96\\
+\midrule
+2 & Adaptive DDoS Defence & 50 & 8 & 20 & 153 & 153 & 0 & 200:153 & c1:153 & 151.08 & 382.07 & 546.43\\
+2 & Multi-Level Defence & 50 & 8 & 20 & 145 & 20 & 125 & 200:20, 503:125 & c1:20, unknown:125 & 519.23 & 5076.58 & 9923.28\\
+2 & Round Robin & 50 & 8 & 20 & 138 & 138 & 0 & 200:138 & c1:35, c2:32, c3:31, c4:40 & 308.89 & 1118.3 & 4506.13\\
+\midrule
+3 & Adaptive DDoS Defence & 150 & 5 & 20 & 469 & 469 & 0 & 200:469 & c1:469 & 103.57 & 327.54 & 959.4\\
+3 & Multi-Level Defence & 150 & 5 & 20 & 413 & 4 & 409 & 200:4, 503:408, NETWORK_ERROR:1 & c1:4, unknown:408 & 97.98 & 5.63 & 10000.03\\
+3 & Round Robin & 150 & 5 & 20 & 442 & 442 & 0 & 200:442 & c1:115, c2:104, c3:118, c4:105 & 208.31 & 936.55 & 6630.34\\
+\midrule
+4 & Adaptive DDoS Defence & 200 & 5 & 40 & 608 & 608 & 0 & 200:608 & c1:608 & 118.81 & 322.69 & 3668.81\\
+4 & Multi-Level Defence & 200 & 5 & 40 & 551 & 267 & 284 & 200:267, 503:284 & c1:267, unknown:284 & 473.74 & 1362.29 & 8082.82\\
+4 & Round Robin & 200 & 5 & 40 & 583 & 583 & 0 & 200:583 & c1:152, c2:137, c3:156, c4:138 & 216.96 & 818.29 & 3564.97\\
+\midrule
+5 & Adaptive DDoS Defence & 200 & 8 & 40 & 579 & 579 & 0 & 200:579 & c1:579 & 169.96 & 491.91 & 1088.87\\
+5 & Multi-Level Defence & 200 & 8 & 40 & 578 & 578 & 0 & 200:578 & c1:578 & 405.32 & 866.63 & 2809.59\\
+5 & Round Robin & 200 & 8 & 40 & 595 & 595 & 0 & 200:595 & c1:173, c2:138, c3:128, c4:156 & 305.46 & 1003.14 & 4818.16\\
+\midrule
+6 & Adaptive DDoS Defence & 300 & 8 & 40 & 932 & 932 & 0 & 200:932 & c1:932 & 157.14 & 366.29 & 2034.53\\
+6 & Multi-Level Defence & 300 & 8 & 40 & 867 & 867 & 0 & 200:867 & c1:867 & 273.26 & 1011.87 & 2793.95\\
+6 & Round Robin & 300 & 8 & 40 & 869 & 869 & 0 & 200:869 & c1:218, c2:248, c3:206, c4:197 & 314.18 & 1053.88 & 5883.49\\
+\midrule
+7 & Adaptive DDoS Defence & 400 & 10 & 60 & 1225 & 1225 & 0 & 200:1225 & c1:1225 & 297.32 & 616.24 & 2069.14\\
+7 & Multi-Level Defence & 400 & 10 & 60 & 1171 & 1171 & 0 & 200:1171 & c1:1171 & 582.89 & 1594.67 & 3113.69\\
+7 & Round Robin & 400 & 10 & 60 & 1217 & 1217 & 0 & 200:1217 & c1:295, c2:325, c3:310, c4:287 & 411.55 & 1216.46 & 7931.27\\
+\midrule
+8 & Adaptive DDoS Defence & 300 & 20 & 60 & 881 & 860 & 21 & 200:860, 503:16, NETWORK_ERROR:5 & c1:860, unknown:16 & 652.66 & 1102.35 & 9255.35\\
+8 & Multi-Level Defence & 300 & 20 & 60 & 886 & 159 & 727 & 200:159, 503:724, NETWORK_ERROR:3 & c1:159, unknown:724 & 223.98 & 1005.99 & 9852.79\\
+8 & Round Robin & 300 & 20 & 60 & 845 & 386 & 459 & 200:386, 503:445, NETWORK_ERROR:14 & c1:111, c2:117, c3:102, c4:56, unknown:445 & 460.88 & 2511.91 & 9869.81\\
+\midrule
+\bottomrule
+\end{longtable}
+\end{landscape}
+\section*{Interpretation notes}
+\begin{itemize}
+\item Round robin distributes requests across available backends; threshold architectures direct a client's requests according to the rate classification. Backend distribution therefore describes different routing strategies, not by itself a measure of service quality.
+\item For the stated research objective, genuine-user success rate, failures, status codes, and latency during concurrent load are primary outcomes. DDoS/load-generator throughput and backend distribution are supporting measures.
+\item Some cases contain 503 responses and/or network errors. These are included as recorded and must not be treated as successful service. ``unknown'' is retained in backend counts when the response lacks an application container identity.
+\item The eight cases use different total loads, client rates, concurrency, genuine-user counts, and work durations. Make architecture comparisons case-by-case rather than comparing unlike rows.
+\end{itemize}
+\end{document}

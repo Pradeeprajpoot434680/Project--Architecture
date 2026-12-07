@@ -34,7 +34,7 @@ function positiveInt(value, fallback, name, max) {
 
 const help = `Usage: node Scripts/compare.js --architecture NAME [options]
 
-Required: --architecture adaptive|AdaptiveDDoSDefence|multi-level|round-robin
+Required: --architecture AdaptiveDDoSDefence|MultiLevelDefence|RoundRobin
 Options:  --url URL             (default http://127.0.0.1:8080)
           --count N             total requests (default 100, max 5000)
           --concurrency N       simultaneous requests (default 5, max 500)
@@ -43,7 +43,7 @@ Options:  --url URL             (default http://127.0.0.1:8080)
           --timeout-ms N        per-request timeout (default 10000, max 120000)
           --label TEXT          optional experiment label
 
-Example: node Scripts/compare.js --architecture AdaptiveDDoSDefence --count 500 --per-ip 5 --concurrency 10 --work-ms 100
+Example: node Scripts/compare.js --architecture MultiLevelDefence --count 500 --per-ip 5 --concurrency 10 --work-ms 100
 `;
 
 function percentile(sorted, p) {
@@ -55,16 +55,20 @@ async function main() {
   const opt = args(process.argv.slice(2));
   if (opt.help) { process.stdout.write(help); return; }
   const architectureAliases = {
-    adaptive: 'adaptive',
+    adaptive: 'AdaptiveDDoSDefence',
     'adaptive-ddos-defence': 'AdaptiveDDoSDefence',
     adaptiveddosdefence: 'AdaptiveDDoSDefence',
-    'multilevel': 'multi-level',
-    'multi-level': 'multi-level',
-    'round-robin': 'round-robin'
+    multileveldefence: 'MultiLevelDefence',
+    'multi-level-defence': 'MultiLevelDefence',
+    'multilevel-defense': 'MultiLevelDefence',
+    'multi-level': 'MultiLevelDefence',
+    multilevel: 'MultiLevelDefence',
+    'round-robin': 'RoundRobin',
+    roundrobin: 'RoundRobin'
   };
   const architecture = architectureAliases[opt.architecture?.toLowerCase()];
   if (!architecture) {
-    throw new Error('Set --architecture to adaptive, AdaptiveDDoSDefence, multi-level, or round-robin.');
+    throw new Error('Set --architecture to adaptive, AdaptiveDDoSDefence, MultiLevelDefence, or round-robin.');
   }
   const base = new URL(opt.url || process.env.BASE_URL || 'http://127.0.0.1:8080');
   if (!['localhost', '127.0.0.1', '::1'].includes(base.hostname)) {
@@ -146,11 +150,16 @@ async function main() {
     },
     failures
   };
-  const resultsDir = path.join(__dirname, 'results');
+  const resultFolder = architecture === 'AdaptiveDDoSDefence'
+    ? 'AdaptiveDDoSDefenseResult'
+      : architecture === 'MultiLevelDefence'
+      ? 'MultiLevelDefenseResults'
+      : 'RoundRobinResult';
+  const resultsDir = path.join(__dirname, 'results', resultFolder);
   fs.mkdirSync(resultsDir, { recursive: true });
   const filename = `${label.replace(/[^a-zA-Z0-9_-]/g, '_')}.json`;
   fs.writeFileSync(path.join(resultsDir, filename), `${JSON.stringify(report, null, 2)}\n`);
-  console.log(`\nReport: Scripts/results/${filename}`);
+  console.log(`\nReport: Scripts/results/${resultFolder}/${filename}`);
   console.log(JSON.stringify(report.results, null, 2));
 }
 

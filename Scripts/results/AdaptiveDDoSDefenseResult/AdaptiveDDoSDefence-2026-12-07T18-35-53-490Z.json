@@ -1,0 +1,55 @@
+{
+  "label": "AdaptiveDDoSDefence-2026-12-07T18-35-53-490Z",
+  "architecture": "AdaptiveDDoSDefence",
+  "target": "http://127.0.0.1:8080",
+  "startedAt": "2026-12-07T18:35:53.490Z",
+  "finishedAt": "2026-12-07T18:36:16.083Z",
+  "workload": {
+    "totalRequests": 1200,
+    "concurrency": 15,
+    "requestsPerSimulatedIp": 30,
+    "simulatedIpCount": 40,
+    "workMs": 100,
+    "timeoutMs": 10000
+  },
+  "results": {
+    "sent": 1200,
+    "completed": 1200,
+    "successful": 1198,
+    "failed": 2,
+    "statusCodes": {
+      "200": 1198,
+      "NETWORK_ERROR": 2
+    },
+    "backendDistribution": {
+      "c1": 374,
+      "c2": 464,
+      "c3": 356,
+      "c4": 4
+    },
+    "responseTimeMs": {
+      "average": 278.42,
+      "p50": 230.29,
+      "p95": 639.12,
+      "max": 2200.14
+    },
+    "durationMs": 22591.92,
+    "throughputRequestsPerSecond": 53.12
+  },
+  "failures": [
+    {
+      "request": 62,
+      "ip": "198.51.0.3",
+      "status": "NETWORK_ERROR",
+      "error": "fetch failed",
+      "latencyMs": 54.63
+    },
+    {
+      "request": 63,
+      "ip": "198.51.0.3",
+      "status": "NETWORK_ERROR",
+      "error": "fetch failed",
+      "latencyMs": 50.63
+    }
+  ]
+}

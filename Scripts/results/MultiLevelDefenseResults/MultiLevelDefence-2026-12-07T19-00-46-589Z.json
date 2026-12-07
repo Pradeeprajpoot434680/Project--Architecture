@@ -1,0 +1,62 @@
+{
+  "label": "MultiLevelDefence-2026-12-07T19-00-46-589Z",
+  "architecture": "MultiLevelDefence",
+  "target": "http://127.0.0.1:8080",
+  "startedAt": "2026-12-07T19:00:46.590Z",
+  "finishedAt": "2026-12-07T19:01:52.112Z",
+  "workload": {
+    "totalRequests": 3500,
+    "concurrency": 50,
+    "requestsPerSimulatedIp": 200,
+    "simulatedIpCount": 18,
+    "workMs": 100,
+    "timeoutMs": 10000
+  },
+  "results": {
+    "sent": 3500,
+    "completed": 3500,
+    "successful": 3497,
+    "failed": 3,
+    "statusCodes": {
+      "200": 3497,
+      "NETWORK_ERROR": 3
+    },
+    "backendDistribution": {
+      "c1": 900,
+      "c2": 900,
+      "c3": 850,
+      "c4": 847
+    },
+    "responseTimeMs": {
+      "average": 924.43,
+      "p50": 899.24,
+      "p95": 2010.76,
+      "max": 2524.46
+    },
+    "durationMs": 65519.5,
+    "throughputRequestsPerSecond": 53.42
+  },
+  "failures": [
+    {
+      "request": 3165,
+      "ip": "198.51.0.16",
+      "status": "NETWORK_ERROR",
+      "error": "fetch failed",
+      "latencyMs": 110.29
+    },
+    {
+      "request": 3196,
+      "ip": "198.51.0.16",
+      "status": "NETWORK_ERROR",
+      "error": "fetch failed",
+      "latencyMs": 345.8
+    },
+    {
+      "request": 3364,
+      "ip": "198.51.0.17",
+      "status": "NETWORK_ERROR",
+      "error": "fetch failed",
+      "latencyMs": 501.31
+    }
+  ]
+}

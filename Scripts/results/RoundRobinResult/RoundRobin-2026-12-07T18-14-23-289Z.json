@@ -1,0 +1,39 @@
+{
+  "label": "RoundRobin-2026-12-07T18-14-23-289Z",
+  "architecture": "RoundRobin",
+  "target": "http://127.0.0.1:8080",
+  "startedAt": "2026-12-07T18:14:23.289Z",
+  "finishedAt": "2026-12-07T18:14:39.689Z",
+  "workload": {
+    "totalRequests": 1200,
+    "concurrency": 15,
+    "requestsPerSimulatedIp": 30,
+    "simulatedIpCount": 40,
+    "workMs": 100,
+    "timeoutMs": 10000
+  },
+  "results": {
+    "sent": 1200,
+    "completed": 1200,
+    "successful": 1200,
+    "failed": 0,
+    "statusCodes": {
+      "200": 1200
+    },
+    "backendDistribution": {
+      "c2": 303,
+      "c3": 304,
+      "c4": 294,
+      "c1": 299
+    },
+    "responseTimeMs": {
+      "average": 199.87,
+      "p50": 47.27,
+      "p95": 700.07,
+      "max": 4118.34
+    },
+    "durationMs": 16398.22,
+    "throughputRequestsPerSecond": 73.18
+  },
+  "failures": []
+}

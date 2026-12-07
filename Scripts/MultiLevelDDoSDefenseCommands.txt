@@ -1,0 +1,40 @@
+
+
+
+1.
+node Scripts/compare.js --architecture MultiLevelDefence --count 800 --per-ip 9 --concurrency 10 --work-ms 100
+node Scripts/genuine-users.js --architecture MultiLevelDefence --users 50 --concurrency 5 --work-ms 20
+
+
+2.
+node Scripts/compare.js --architecture MultiLevelDefence --count 1200 --per-ip 30 --concurrency 15 --work-ms 100
+node Scripts/genuine-users.js --architecture MultiLevelDefence --users 50 --concurrency 8 --work-ms 20
+2 cases - when the thresold is adjusting the value then res time is more when it comes its range response time imporoves
+
+
+3.
+node Scripts/compare.js --architecture MultiLevelDefence --count 1500 --per-ip 45 --concurrency 20 --work-ms 100
+node Scripts/genuine-users.js --architecture MultiLevelDefence --users 150 --concurrency 5 --work-ms 20
+2 cases - when the thresold is adjusting the value then res time is more when it comes its range response time imporoves
+
+
+4.
+node Scripts/compare.js --architecture MultiLevelDefence --count 2000 --per-ip 75 --concurrency 20 --work-ms 100
+node Scripts/genuine-users.js --architecture MultiLevelDefence --users 200 --concurrency 5 --work-ms 40
+2 cases - when the thresold is adjusting the value then res time is more when it comes its range response time imporoves
+
+5.
+node Scripts/compare.js --architecture MultiLevelDefence --count 2500 --per-ip 90 --concurrency 15 --work-ms 100
+node Scripts/genuine-users.js --architecture MultiLevelDefence --users 200 --concurrency 8 --work-ms 40
+
+6.
+node Scripts/compare.js --architecture MultiLevelDefence --count 2500 --per-ip 140 --concurrency 20 --work-ms 100
+node Scripts/genuine-users.js --architecture MultiLevelDefence --users 300 --concurrency 8 --work-ms 40
+
+7.
+node Scripts/compare.js --architecture MultiLevelDefence --count  3500 --per-ip 200 --concurrency 50 --work-ms 100
+node Scripts/genuine-users.js --architecture MultiLevelDefence --users 400 --concurrency 10 --work-ms 60
+
+8.
+node Scripts/compare.js --architecture MultiLevelDefence --count  5000 --per-ip 200 --concurrency 75 --work-ms 100
+node Scripts/genuine-users.js --architecture MultiLevelDefence --users 300 --concurrency 20 --work-ms 60

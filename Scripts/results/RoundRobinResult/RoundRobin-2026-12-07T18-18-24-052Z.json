@@ -1,0 +1,48 @@
+{
+  "label": "RoundRobin-2026-12-07T18-18-24-052Z",
+  "architecture": "RoundRobin",
+  "target": "http://127.0.0.1:8080",
+  "startedAt": "2026-12-07T18:18:24.052Z",
+  "finishedAt": "2026-12-07T18:19:13.937Z",
+  "workload": {
+    "totalRequests": 3500,
+    "concurrency": 50,
+    "requestsPerSimulatedIp": 200,
+    "simulatedIpCount": 18,
+    "workMs": 100,
+    "timeoutMs": 10000
+  },
+  "results": {
+    "sent": 3500,
+    "completed": 3500,
+    "successful": 3499,
+    "failed": 1,
+    "statusCodes": {
+      "200": 3499,
+      "NETWORK_ERROR": 1
+    },
+    "backendDistribution": {
+      "c3": 922,
+      "c4": 733,
+      "c1": 937,
+      "c2": 907
+    },
+    "responseTimeMs": {
+      "average": 663.83,
+      "p50": 545.79,
+      "p95": 1316.1,
+      "max": 7851.7
+    },
+    "durationMs": 49881.71,
+    "throughputRequestsPerSecond": 70.17
+  },
+  "failures": [
+    {
+      "request": 2825,
+      "ip": "198.51.0.15",
+      "status": "NETWORK_ERROR",
+      "error": "fetch failed",
+      "latencyMs": 149.75
+    }
+  ]
+}
